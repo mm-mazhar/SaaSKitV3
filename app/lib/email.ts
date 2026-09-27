@@ -1,6 +1,5 @@
 // app/lib/email.ts
 
-// import { SITE_LOGO_PATH } from '@/app/(marketing)/_components/Sitelogo'
 import { APP_EMAIL, ENABLE_EMAILS, INVITE_EXPIRATION_MS, NEXT_PUBLIC_SITE_NAME, LOGO_PATH } from '@/lib/constants'
 import fs from 'node:fs'
 import path from 'node:path'

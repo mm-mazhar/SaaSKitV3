@@ -8,7 +8,7 @@ export function JsonLd() {
     '@type': 'Organization',
     name: NEXT_PUBLIC_SITE_NAME,
     url: SITE_URL,
-    logo: `${SITE_URL}/icon.png`, // A URL to your logo
+    logo: `${SITE_URL}/android-chrome-512x512.png`, // Square brand mark on white, generated from /public/brand/logo-mark.svg
     sameAs: [
       SOCIAL_LINKS.twitter,
       SOCIAL_LINKS.youtube,

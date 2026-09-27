@@ -1,9 +1,5 @@
 // lib/constants.ts
 
-// glassmorphism design - light shade for better visibility
-export const GLASS_CARD =
-  'bg-white/[0.08] backdrop-blur-md border border-border ring-1 ring-border/50'
-
 // ✅ NEXT APP
 export const LOCAL_SITE_URL = process.env.LOCAL_SITE_URL || 'http://localhost:3000'
 export const PRODUCTION_URL = process.env.PRODUCTION_URL || ''
@@ -399,4 +395,4 @@ export const TESTIMONIALS: Testimonial[] = [
 ]
 
 
-export const LOGO_PATH = `${process.env.NEXT_PUBLIC_SUPABASE_URL || ''}/storage/v1/object/public/assets/logo-01.png`;
+export const LOGO_PATH = `${process.env.NEXT_PUBLIC_SUPABASE_URL || ''}/storage/v1/object/public/assets/logo-email.png`;
