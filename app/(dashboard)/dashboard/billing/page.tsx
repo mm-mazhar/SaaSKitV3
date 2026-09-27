@@ -130,7 +130,7 @@ export default async function BillingPage() {
       <div className='max-w-6xl mx-auto w-full space-y-6'>
         <div className='flex items-center justify-between'>
           <h1 className='text-xl font-semibold'>Billing</h1>
-          <Link href='/#pricing' className='text-sm text-primary hover:underline inline-flex items-center'>
+          <Link href='/#pricing' className='text-sm text-foreground underline decoration-primary/40 underline-offset-4 hover:decoration-primary inline-flex items-center'>
             All plans &rarr;
           </Link>
         </div>
@@ -152,7 +152,7 @@ export default async function BillingPage() {
             <CardHeader className='p-2'>
               <div className='flex items-center justify-between'>
                 <CardTitle className='text-sm'>{hasBasicCredits ? 'Starter' : 'Free'}</CardTitle>
-                <span className='text-[10px] px-2 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/30'>
+                <span className='text-[10px] px-2 py-0.5 rounded-full bg-primary/15 text-foreground border border-primary/30'>
                   Current state
                 </span>
               </div>
@@ -225,7 +225,7 @@ export default async function BillingPage() {
                       </div>
                       <div className='flex items-center gap-2'>
                         {badge ? (
-                          <span className='text-[10px] px-2 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/30'>
+                          <span className='text-[10px] px-2 py-0.5 rounded-full bg-primary/15 text-foreground border border-primary/30'>
                             {badge}
                           </span>
                         ) : null}
@@ -380,7 +380,7 @@ export default async function BillingPage() {
                             </TableCell>
                             <TableCell>
                               {inv.hosted_invoice_url ? (
-                                <Link href={inv.hosted_invoice_url} target='_blank' className='text-xs text-primary underline'>
+                                <Link href={inv.hosted_invoice_url} target='_blank' className='text-xs text-foreground underline decoration-primary underline-offset-2'>
                                   View
                                 </Link>
                               ) : (

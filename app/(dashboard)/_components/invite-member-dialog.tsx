@@ -113,7 +113,7 @@ export function InviteMemberDialog({
         </Button>
         <Link
           href='/dashboard/billing'
-          className='text-xs text-muted-foreground underline underline-offset-2 hover:text-primary'
+          className='text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground'
         >
           Upgrade to invite teammates
         </Link>

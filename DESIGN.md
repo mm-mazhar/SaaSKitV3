@@ -168,7 +168,7 @@ Charts use the scheme's `--chart-1…5` categorical palette (dashboard only).
 
 **The Signal-Not-Surface Rule.** Signal Green marks things; it does not fill areas. Buttons and small markers only. No green section backgrounds, no green body text.
 
-**The Accent-Is-Not-Text Rule.** In the Green scheme, never set small text in `text-primary`: Signal Green on paper is ≈2.2:1. Use `text-foreground` for small labels and keep green for rings, dots, underlines and icons.
+**The Accent-Is-Not-Text Rule.** Never set text in `text-primary`, in any scheme. Every accent fails 4.5:1 against the page in one of the modes: Green is ≈2.2:1 on paper, and Green Extended and Orange are ≈2.7:1 on the night blueprint. Text is `text-foreground` or `text-muted-foreground`. The accent carries the signal next to the text: link underlines (`underline decoration-primary`), badge fills and borders (`bg-primary/10 border-primary/20` with `text-foreground`), rings, dots and icons. Hover states move toward `text-foreground`, not the accent.
 
 **The Ink-On-Signal Rule.** Text on a Signal Green fill is always the dark Signal Green Ink, in both modes, at ≥ 4.5:1 (currently 5.8:1 light, 6.2:1 dark). Retune `--primary-foreground` rather than overriding colors on individual buttons. The sidebar's primary pair follows the same rule.
 
@@ -281,7 +281,7 @@ Numbered, hairline-ruled rows: a mono index (`01`, `RFI-001`), an icon or discip
 
 ### Don't:
 - **Don't** use raw Tailwind palette colors or hex values in components.
-- **Don't** set small text in `text-primary` in the Green scheme (≈2.2:1 on paper).
+- **Don't** set text in `text-primary` in any scheme. Put the accent on the underline, fill or border instead.
 - **Don't** fill sections or large surfaces with Signal Green.
 - **Don't** set sentences, buttons or errors in monospace capitals.
 - **Don't** use frosted glass panels, gradient text, glow effects or animated shine borders; this set is paper and ink.

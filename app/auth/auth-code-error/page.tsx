@@ -17,7 +17,7 @@ export default function AuthCodeError() {
           3. Replace the <a> tag with the <Link> component.
              The 'href' prop works exactly the same.
         */}
-        <Link href='/' className='text-primary hover:underline'>
+        <Link href='/' className='text-foreground underline decoration-primary/40 underline-offset-4 hover:decoration-primary'>
           Return to home
         </Link>
       </div>

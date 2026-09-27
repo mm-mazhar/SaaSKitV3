@@ -167,11 +167,11 @@ export function NavUser({
                     const isTopPlan = currentIndex >= 0 && currentIndex === planOrder.length - 1
 
                     return isTopPlan ? (
-                      <span className="text-primary font-semibold">{currentTitle}</span>
+                      <span className="text-foreground font-semibold">{currentTitle}</span>
                     ) : (
                       <>
-                        <span className="text-primary font-semibold">{currentTitle},</span>Upgrade to{' '}
-                        <span className="text-primary font-semibold">{titleFor(nextPlanId)}</span>
+                        <span className="text-foreground font-semibold">{currentTitle},</span>Upgrade to{' '}
+                        <span className="text-foreground font-semibold">{titleFor(nextPlanId)}</span>
                       </>
                     )
                   })()}

@@ -86,7 +86,7 @@ export default async function OrganizationsPage(props: {
                     </TableCell>
                     <TableCell className="md:px-16">
                       {org.subscription?.status === 'active' ? (
-                        <Badge className="w-[90px] justify-center text-xs font-medium bg-primary/10 text-primary border border-primary/20">
+                        <Badge className="w-[90px] justify-center text-xs font-medium bg-primary/10 text-foreground border border-primary/20">
                           Pro
                         </Badge>
                       ) : (
