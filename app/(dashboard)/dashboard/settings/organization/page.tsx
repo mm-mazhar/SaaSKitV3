@@ -161,7 +161,7 @@ export default async function OrganizationSettingsPage() {
             </CardContent>
           </Card>
         </TabsContent>
-        <TabsContent value='members' className='grid gap-4'>
+        <TabsContent value='members' className='grid max-w-2xl gap-4'>
           <Card>
             <CardHeader>
               <CardTitle>
