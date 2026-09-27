@@ -25,6 +25,7 @@ import {
   FileText,
   Home,
   Settings,
+  type LucideIcon,
 } from 'lucide-react'
 // keep the commented off code
 // import Link from 'next/link'
@@ -57,7 +58,7 @@ export function TopBar({
     billing: 'Billing',
     organization: 'Organization',
   }
-  const icons: Record<string, React.ElementType> = {
+  const icons: Record<string, LucideIcon> = {
     dashboard: ChartNoAxesCombined,
     data: Database,
     documents: FileText,

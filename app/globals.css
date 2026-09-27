@@ -55,44 +55,13 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
+  /* Marketing "drafting set" faces. The variables are only defined inside the marketing
+     layout (app/(marketing)/_components/drafting/fonts.ts); elsewhere these utilities
+     fall back to system serif/mono. */
+  --font-accent: var(--drafting-font-serif), Georgia, serif;
+  --font-annotation: var(--drafting-font-mono), ui-monospace, monospace;
+
   /* Animations */
-  --animate-aurora: aurora 8s ease-in-out infinite alternate;
-  @keyframes aurora {
-    0% {
-      background-position: 0% 50%;
-      transform: rotate(-5deg) scale(0.9);
-    }
-    25% {
-      background-position: 50% 100%;
-      transform: rotate(5deg) scale(1.1);
-    }
-    50% {
-      background-position: 100% 50%;
-      transform: rotate(-3deg) scale(0.95);
-    }
-    75% {
-      background-position: 50% 0%;
-      transform: rotate(3deg) scale(1.05);
-    }
-    100% {
-      background-position: 0% 50%;
-      transform: rotate(-5deg) scale(0.9);
-    }
-  }
-
-  --animate-shiny-text: shiny-text 8s infinite;
-  @keyframes shiny-text {
-    0%,
-    90%,
-    100% {
-      background-position: calc(-100% - var(--shiny-width)) 0;
-    }
-    30%,
-    60% {
-      background-position: calc(100% + var(--shiny-width)) 0;
-    }
-  }
-
   --animate-shine: shine var(--duration) infinite linear;
   @keyframes shine {
     0% {
@@ -119,7 +88,8 @@
   --popover-foreground: oklch(0.141 0.005 285.823);
   --primary: oklch(72.887% 0.21192 147.841);
   
-  --primary-foreground: oklch(0.393 0.095 152.535);
+  /* Ink on the brand green: 5.8:1 (was 4.1:1, below WCAG AA). */
+  --primary-foreground: oklch(0.3 0.095 152.535);
   --secondary: oklch(0.967 0.001 286.375);
   --secondary-foreground: oklch(0.21 0.006 285.885);
   --muted: oklch(0.967 0.001 286.375);
@@ -138,7 +108,7 @@
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.141 0.005 285.823);
   --sidebar-primary: oklch(0.723 0.219 149.579);
-  --sidebar-primary-foreground: oklch(0.982 0.018 155.826);
+  --sidebar-primary-foreground: oklch(0.3 0.095 152.535);
   --sidebar-accent: oklch(0.967 0.001 286.375);
   --sidebar-accent-foreground: oklch(0.21 0.006 285.885);
   --sidebar-border: oklch(0.92 0.004 286.32);
@@ -154,7 +124,8 @@
   --popover-foreground: oklch(0.985 0 0);
   --primary: oklch(0.696 0.17 162.48);
   
-  --primary-foreground: oklch(0.982 0.018 155.826);
+  /* Dark ink, not white: white on this green is 2.35:1; ink is 6.2:1. */
+  --primary-foreground: oklch(0.26 0.06 160);
   --secondary: oklch(0.274 0.006 286.033);
   --secondary-foreground: oklch(0.985 0 0);
   --muted: oklch(0.274 0.006 286.033);
@@ -173,7 +144,7 @@
   --sidebar: oklch(0.21 0.006 285.885);
   --sidebar-foreground: oklch(0.985 0 0);
   --sidebar-primary: oklch(0.696 0.17 162.48);
-  --sidebar-primary-foreground: oklch(0.393 0.095 152.535);
+  --sidebar-primary-foreground: oklch(0.26 0.06 160);
   --sidebar-accent: oklch(0.274 0.006 286.033);
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
@@ -389,12 +360,14 @@
 
 @layer base {
   html {
-    /* 
-      16px = Default (100% scale)
-      14px = Smaller (87.5% scale) - Dense, information-heavy dashboards
-      18px = Larger (112.5% scale) - More readable, spacious look
+    /*
+      Relative, so the visitor's browser font-size preference still scales the UI
+      (a fixed px root silently overrides it). With the default 16px this is 14px.
+      100% = 16px (default scale)
+      87.5% = 14px (dense, information-heavy dashboards)
+      112.5% = 18px (more readable, spacious look)
     */
-    font-size: 14px; 
+    font-size: 87.5%;
     /* Optional: Smooth scrolling for anchor links */
     scroll-behavior: smooth;
   }
@@ -404,6 +377,15 @@
   }
   body {
     @apply bg-background text-foreground;
+    /* Native checkboxes, radios, ranges and the text caret follow the scheme accent. */
+    accent-color: var(--primary);
+    caret-color: var(--primary);
+  }
+
+  /* Text selection drawn from the palette instead of the browser's default blue. */
+  ::selection {
+    background-color: color-mix(in oklab, var(--primary) 35%, transparent);
+    color: var(--foreground);
   }
 
   /* Distinctive display face for headings; body copy stays on Inter for density/readability. */
@@ -435,15 +417,6 @@
   --sidebar-ring: hsl(217.2 91.2% 59.8%);
 }
 
-@keyframes marquee {
-  0% {
-    transform: translateX(0);
-  }
-  100% {
-    transform: translateX(-50%);
-  }
-}
-
 /* Testimonial Section on Main Landing Page, Smooth, constant speed. Adjust duration if you want slower/faster. */
 @keyframes marquee {
   0% {
@@ -458,7 +431,11 @@
   animation: marquee 35s linear infinite;
 }
 
-.testimonial-ticker:hover .animate-marquee {
+/* Paused on hover, while anything inside has keyboard focus, or via the explicit toggle
+   (WCAG 2.2.2: auto-moving content must be pausable by every input method). */
+.testimonial-ticker:hover .animate-marquee,
+.testimonial-ticker:focus-within .animate-marquee,
+.testimonial-ticker[data-paused='true'] .animate-marquee {
   animation-play-state: paused;
 }
 

@@ -6,12 +6,13 @@ import { validateEmail } from '@/app/actions/auth-check'
 import { createClient } from '@/app/lib/supabase/client'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
 import { ensurePostHogInitialized } from '@/app/providers'
 import { ANALYTICS_EVENTS } from '@/lib/analytics/events'
 import Link from 'next/link'
 import posthog from 'posthog-js'
 import { useSearchParams } from 'next/navigation'
-import { useState } from 'react'
+import { useId, useState, type FormEvent } from 'react'
 
 export function EmailAuthForm({ next }: { next?: string }) {
   const [email, setEmail] = useState('')
@@ -21,13 +22,11 @@ export function EmailAuthForm({ next }: { next?: string }) {
   const supabase = createClient()
   const searchParams = useSearchParams()
   const nextParam = next ?? searchParams.get('next') ?? '/dashboard'
-  
-  // Debug log
-  console.log('[EmailAuthForm] next prop:', next)
-  console.log('[EmailAuthForm] searchParams next:', searchParams.get('next'))
-  console.log('[EmailAuthForm] effective nextParam:', nextParam)
+  const fieldId = useId()
+  const messageId = `${fieldId}-message`
 
-  const handleMagicLink = async () => {
+  const handleMagicLink = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
     setErrorMsg(null)
     setInfoMsg(null)
     setLoading(true)
@@ -45,7 +44,6 @@ export function EmailAuthForm({ next }: { next?: string }) {
     if (inviteMatch) {
       // Set a cookie that expires in 1 hour
       document.cookie = `invite_token=${inviteMatch[1]}; path=/; max-age=3600`
-      console.log('[EmailAuthForm] Set backup invite_token cookie:', inviteMatch[1])
     }
 
     const targetEmail = email.trim()
@@ -74,36 +72,46 @@ export function EmailAuthForm({ next }: { next?: string }) {
   }
 
   return (
-    <div className='space-y-4'>
-      <Input
-        placeholder='Email'
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        type='email'
-        className='focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]'
-      />
-      <Button
-        className='w-full'
-        onClick={handleMagicLink}
-        disabled={loading || !email}
-      >
-        {loading ? 'Sending...' : 'Send Magic Link'}
+    // A real form, so Enter submits and the field is announced within it.
+    <form onSubmit={handleMagicLink} noValidate className='space-y-4'>
+      <div className='space-y-2 text-left'>
+        <Label htmlFor={fieldId}>Email address</Label>
+        <Input
+          id={fieldId}
+          name='email'
+          type='email'
+          autoComplete='email'
+          inputMode='email'
+          required
+          placeholder='you@company.com'
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          aria-invalid={errorMsg ? true : undefined}
+          aria-describedby={errorMsg || infoMsg ? messageId : undefined}
+          className='min-h-[44px] focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]'
+        />
+      </div>
+      <Button type='submit' className='min-h-[44px] w-full' disabled={loading || !email}>
+        {loading ? 'Sending…' : 'Send Magic Link'}
       </Button>
 
-      {errorMsg && (
-        <p className='text-sm text-destructive text-center mt-6'>{errorMsg}</p>
-      )}
+      {/* Errors interrupt (alert); the confirmation is announced politely (status). */}
+      {errorMsg ? (
+        <p id={messageId} role='alert' className='text-destructive mt-6 text-center text-sm'>
+          {errorMsg}
+        </p>
+      ) : null}
+      {infoMsg ? (
+        <p id={messageId} role='status' className='text-foreground mt-6 text-center text-sm'>
+          {infoMsg}
+        </p>
+      ) : null}
 
-      <p className='text-center mt-3'>
-        <Link href='/' className='text-xs hover:text-primary underline'>
+      <p className='mt-3 text-center'>
+        <Link href='/' className='hover:text-foreground inline-flex min-h-[44px] items-center px-2 text-xs underline'>
           Back to Home
         </Link>
       </p>
-
-      {infoMsg && (
-        // <p className='text-sm text-muted-foreground text-center mt-6'>{infoMsg}</p>
-        <p className='text-sm text-destructive text-center mt-6'>{infoMsg}</p>
-      )}
-    </div>
+    </form>
   )
 }

@@ -12,7 +12,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
-import { ShineBorder } from '@/components/ui/shine-border'
 import { formatPrice, PLAN_IDS, PURCHASABLE_PLANS, type PlanId, type PricingPlan } from '@/lib/constants'
 import { cn } from '@/lib/utils'
 import Link from 'next/link'
@@ -79,7 +78,8 @@ export default function PricingComponent({
   const listTextSizeClass = mode === 'billing' ? 'text-xs' : 'text-sm'
 
   const renderButton = (plan: PricingPlan) => {
-    const btnClass = mode === 'billing' ? 'w-full h-8 text-xs' : 'w-full'
+    // Marketing buttons meet the 44px touch-target guideline; billing keeps its dense sizing.
+    const btnClass = mode === 'billing' ? 'w-full h-8 text-xs' : 'w-full min-h-[44px]'
     
     const isCurrent = currentPlanId === plan.id
 
@@ -159,20 +159,27 @@ export default function PricingComponent({
       {visiblePlans.map((plan) => (
         <Card
           key={plan.id}
-          className={`flex flex-col relative overflow-hidden ${
-          mode === 'marketing'
-          ? 'w-full max-w-sm mx-2 h-full min-h-[400px] md:min-h-[410px] lg:min-h-[420px]'
-          : 'w-full h-fit min-h-[360px] md:min-h-[370px]'
-        }`}
+          className={cn(
+            'flex flex-col relative overflow-hidden',
+            mode === 'marketing'
+              ? 'w-full max-w-sm mx-2 h-full min-h-[400px] md:min-h-[410px] lg:min-h-[420px]'
+              : 'w-full h-fit min-h-[360px] md:min-h-[370px]',
+            // Featured tier: a still primary edge (a border, so the green's text contrast doesn't apply).
+            mode === 'marketing' && plan.id === PLAN_IDS.PLAN_B && 'border-primary'
+          )}
         >
-          {mode === 'marketing' ? (
-            <ShineBorder borderWidth={1} duration={20} shineColor={['var(--primary)']} />
-          ) : null}
-          {null}
-          
           <CardHeader className={headerPaddingClass}>
-            <div className='flex items-center justify-between'>
-              <CardTitle className={mode === 'billing' ? 'text-base' : ''}>{plan.title}</CardTitle>
+            <div className='flex items-center justify-between gap-2'>
+              <CardTitle className={cn('min-w-0 break-words', mode === 'billing' && 'text-base')}>
+                {mode === 'marketing' ? (
+                  // A real heading on the marketing table so each plan appears in the page outline
+                  // (under the section's h2). Inherits font and tracking so it looks exactly like the
+                  // card title, overriding the global display-font rule for h1–h4.
+                  <h3 className='[font-family:inherit] [letter-spacing:inherit]'>{plan.title}</h3>
+                ) : (
+                  plan.title
+                )}
+              </CardTitle>
               {(() => {
                 const showPro =
                   plan.id === PLAN_IDS.PLAN_D &&
@@ -180,7 +187,7 @@ export default function PricingComponent({
                   (mode === 'marketing' || mode === 'billing')
                 if (showPro) {
                   return (
-                    <span className='text-[10px] px-2 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/30'>
+                    <span className='shrink-0 text-[10px] px-2 py-0.5 rounded-full bg-primary/15 text-foreground border border-primary/40'>
                       Subscribed
                     </span>
                   )
@@ -212,7 +219,6 @@ export default function PricingComponent({
             </ul>
           </CardContent>
           <CardFooter className={footerPaddingClass}>{renderButton(plan)}</CardFooter>
-          {mode === 'marketing' ? <ShineBorder /> : null}
           {mode === 'marketing' && plan.id === PLAN_IDS.PLAN_B ? (
             <span className='pointer-events-none absolute top-3 -right-8 z-10 rotate-45 bg-primary text-primary-foreground text-xs font-semibold px-10 py-1 shadow-sm'>
             {/* Keep the below commented off lines */}

@@ -1,64 +1,44 @@
 // app/(marketing)/faqs/page.tsx
 
-import { FaqList } from '@/app/(marketing)/_components/FaqList';
 import {
-  MARKETING_ALIGNED_CONTAINER_WIDTH,
-  MARKETING_ALIGNED_CONTENT_WIDTH,
-  MARKETING_CONTENT_SECTION_BOTTOM_SPACING,
-  MARKETING_CONTENT_SECTION_TOP_SPACING,
-  PageSection,
-} from '@/components/page-section';
-import { Badge } from '@/components/ui/badge';
-// import { cn } from '@/lib/utils';
-// import { AnimatePresence, motion } from 'framer-motion';
-// import { MinusIcon, PlusIcon } from 'lucide-react';
-// import { useState } from 'react';
-
-
+  Accent,
+  Annotation,
+  DRAFTING_CONTAINER,
+  DraftingPageHeader,
+} from '@/app/(marketing)/_components/drafting/drafting'
+import { FaqList } from '@/app/(marketing)/_components/FaqList'
+import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
+import Link from 'next/link'
 
 export default function FaqPage() {
   return (
-    <PageSection
-      className={`bg-background ${MARKETING_CONTENT_SECTION_TOP_SPACING} ${MARKETING_CONTENT_SECTION_BOTTOM_SPACING}`}
-      containerClassName={MARKETING_ALIGNED_CONTAINER_WIDTH}
-    >
-      <div className='flex flex-col items-center space-y-6 px-4'>
-        <Badge
-          variant='outline'
-          className='border-primary mb-4 px-3 py-1 text-xs font-medium tracking-wider uppercase'
-        >
-          FAQs
-        </Badge>
+    <>
+      <DraftingPageHeader
+        sheet='A-301'
+        label='RFI log'
+        title={
+          <>
+            Frequently asked <Accent>questions</Accent>.
+          </>
+        }
+        description='Answers about workspaces, teams, billing, and how everything fits together.'
+      />
 
-        <h1 className='text-foreground mt-3 text-center text-4xl font-bold tracking-tight md:text-5xl'>
-          Frequently Asked Questions
-        </h1>
-
-        <p className='text-muted-foreground max-w-2xl text-center'>
-          Answers about workspaces, teams, billing, and how everything fits together.
-        </p>
-      </div>
-
-      {/* 
-         The heavy interactive logic is isolated here. 
-         Ideally, wrap this in Suspense if it fetches data, 
-         but even as is, it decouples the header rendering from the JS load.
-      */}
-      <div className={MARKETING_ALIGNED_CONTENT_WIDTH}>
+      {/* The interactive list is the only client component on this page. */}
+      <section className={cn(DRAFTING_CONTAINER, 'pb-24')}>
         <FaqList />
-      </div>
 
-      <div className='mx-auto mt-6 w-full max-w-3xl text-center'>
-        <p className='text-muted-foreground mb-4'>
-          Still have a question we didn’t cover?
-        </p>
-        <a
-          href='/contact'
-          className='border-primary text-foreground hover:bg-primary hover:text-primary-foreground mt-4 inline-flex items-center justify-center rounded-lg border-2 px-6 py-3 font-medium transition-colors'
-        >
-          Contact Us
-        </a>
-      </div>
-    </PageSection>
+        <div className='mt-16 flex flex-col items-start gap-5 border-t pt-8 md:flex-row md:items-center md:justify-between'>
+          <div>
+            <Annotation>Open item</Annotation>
+            <p className='mt-2 text-lg font-medium'>Still have a question we didn’t cover?</p>
+          </div>
+          <Button asChild size='lg' variant='outline' className='h-11 min-h-[44px] px-6 font-semibold'>
+            <Link href='/contact'>Contact us</Link>
+          </Button>
+        </div>
+      </section>
+    </>
   )
 }
