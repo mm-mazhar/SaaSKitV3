@@ -2,6 +2,7 @@
 
 import * as z from 'zod'
 import { protectedProcedure } from '../procedures'
+import { COLOR_SCHEMES } from '@/lib/constants'
 
 /**
  * Valid theme values
@@ -73,7 +74,7 @@ export const userRouter = {
    * Update user's color scheme
    */
   updateColorScheme: protectedProcedure
-    .input(z.object({ colorScheme: z.string() }))
+    .input(z.object({ colorScheme: z.enum(COLOR_SCHEMES) }))
     .route({
       method: 'PATCH',
       path: '/user/color-scheme',
@@ -102,7 +103,7 @@ export const userRouter = {
   updateProfile: protectedProcedure
     .input(z.object({ 
       name: z.string().optional(),
-      colorScheme: z.string().optional(),
+      colorScheme: z.enum(COLOR_SCHEMES).optional(),
     }))
     .route({
       method: 'PATCH',

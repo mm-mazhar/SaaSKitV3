@@ -11,7 +11,7 @@ import { orpc } from '@/lib/orpc/client'
 import { useORPCMutation } from '@/hooks/use-orpc-mutation'
 import { useRouter } from 'next/navigation'
 import * as React from 'react'
-import { DEFAULT_COLOR_SCHEME } from '@/lib/constants'
+import { COLOR_SCHEME_LABELS, COLOR_SCHEMES, DEFAULT_COLOR_SCHEME } from '@/lib/constants'
 
 interface UserSettingsFormProps {
   defaultName: string | null
@@ -73,8 +73,11 @@ export function UserSettingsForm({ defaultName, defaultEmail, defaultColorScheme
             <SelectContent>
               <SelectGroup>
                 <SelectLabel>Color</SelectLabel>
-                <SelectItem value='theme-neutral'>Neutral</SelectItem>
-                <SelectItem value='theme-green'>Green</SelectItem>
+                {COLOR_SCHEMES.map((scheme) => (
+                  <SelectItem key={scheme} value={scheme}>
+                    {COLOR_SCHEME_LABELS[scheme]}
+                  </SelectItem>
+                ))}
               </SelectGroup>
             </SelectContent>
           </Select>

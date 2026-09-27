@@ -10,6 +10,15 @@ export const PRODUCTION_URL = process.env.PRODUCTION_URL || ''
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || ''
 
 // ✅ COLOR SCHEME AND MODE
+// Each value is a `.theme-*` class with light and dark blocks in app/globals.css.
+export const COLOR_SCHEMES = ['theme-neutral', 'theme-green', 'theme-green-extended', 'theme-orange'] as const
+export type ColorScheme = (typeof COLOR_SCHEMES)[number]
+export const COLOR_SCHEME_LABELS: Record<ColorScheme, string> = {
+  'theme-neutral': 'Neutral',
+  'theme-green': 'Green',
+  'theme-green-extended': 'Green Extended',
+  'theme-orange': 'Orange',
+}
 export const DEFAULT_COLOR_SCHEME = `theme-green` as string
 export const DEFAULT_THEME_MODE = `dark` as string
 
