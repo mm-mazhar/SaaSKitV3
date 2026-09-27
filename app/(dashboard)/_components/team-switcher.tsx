@@ -5,7 +5,8 @@
 import { Building2, ChevronDown, ChevronRight, Loader2, Plus, Settings } from 'lucide-react'
 import Link from 'next/link'
 import * as React from 'react'
-import { useHoverMenu } from '@/app/(dashboard)/_components/use-hover-menu'
+import { cn } from '@/lib/utils'
+import { HOVER_MENU_MOTION_CLASS, useHoverMenu } from '@/app/(dashboard)/_components/use-hover-menu'
 
 import {
   SidebarMenu,
@@ -83,7 +84,7 @@ export function TeamSwitcher({
           </DropdownMenuTrigger>
           <DropdownMenuContent
             {...hoverMenu.contentProps}
-            className='w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg'
+            className={cn('w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg', HOVER_MENU_MOTION_CLASS)}
             align='start'
             side={isMobile ? 'bottom' : 'right'}
             sideOffset={4}

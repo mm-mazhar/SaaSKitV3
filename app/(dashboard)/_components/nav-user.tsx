@@ -36,7 +36,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { CREDIT_REMINDER_THRESHOLD, PLAN_IDS, PRICING_PLANS, PURCHASABLE_PLANS, type PlanId } from '@/lib/constants'
 import Link from 'next/link'
 import * as React from 'react'
-import { useHoverMenu } from '@/app/(dashboard)/_components/use-hover-menu'
+import { cn } from '@/lib/utils'
+import { HOVER_MENU_MOTION_CLASS, useHoverMenu } from '@/app/(dashboard)/_components/use-hover-menu'
 
 export type NavUserUser = {
   name: string
@@ -131,7 +132,7 @@ export function NavUser({
           </DropdownMenuTrigger>
           <DropdownMenuContent
             {...hoverMenu.contentProps}
-            className='w-[--radix-dropdown-menu-trigger-width] min-w-56 rounded-lg'
+            className={cn('w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg', HOVER_MENU_MOTION_CLASS)}
             side={isMobile ? 'bottom' : 'right'}
             align='end'
             sideOffset={4}

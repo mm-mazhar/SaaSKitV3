@@ -5,8 +5,16 @@
 import * as React from 'react'
 import { useSidebar } from '@/app/(dashboard)/_components/sidebar'
 
-const OPEN_DELAY_MS = 200
-const CLOSE_DELAY_MS = 250
+// Matches the sidebar's 300ms expand, so a menu never anchors to a trigger that is still growing.
+const OPEN_DELAY_MS = 300
+const CLOSE_DELAY_MS = 350
+
+/**
+ * Enter/exit motion for the sidebar's dropdown menus: slower than the 150ms default and on the
+ * sidebar's ease-out curve, so a menu opened by hover settles in rather than snapping.
+ * tw-animate-css reads `duration-*` / `ease-*`, so these drive both the open and close animation.
+ */
+export const HOVER_MENU_MOTION_CLASS = 'duration-[220ms] ease-[cubic-bezier(0.32,0.72,0,1)]'
 
 /**
  * Opens a sidebar dropdown when the mouse rests on its trigger, on the same devices where the

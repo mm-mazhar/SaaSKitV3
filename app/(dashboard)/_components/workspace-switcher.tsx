@@ -4,7 +4,8 @@
 
 import { ChevronDown, ChevronRight, Folder, Loader2, Plus } from 'lucide-react'
 import * as React from 'react'
-import { useHoverMenu } from '@/app/(dashboard)/_components/use-hover-menu'
+import { cn } from '@/lib/utils'
+import { HOVER_MENU_MOTION_CLASS, useHoverMenu } from '@/app/(dashboard)/_components/use-hover-menu'
 
 import { CreateWorkspaceDialog } from '@/app/(dashboard)/_components/create-workspace-dialog'
 import {
@@ -72,7 +73,7 @@ export function WorkspaceSwitcher({
           </DropdownMenuTrigger>
           <DropdownMenuContent
             {...hoverMenu.contentProps}
-            className='w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg'
+            className={cn('w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg', HOVER_MENU_MOTION_CLASS)}
             align='start'
             side={isMobile ? 'bottom' : 'right'}
             sideOffset={4}
