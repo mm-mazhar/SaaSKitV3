@@ -36,6 +36,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { CREDIT_REMINDER_THRESHOLD, PLAN_IDS, PRICING_PLANS, PURCHASABLE_PLANS, type PlanId } from '@/lib/constants'
 import Link from 'next/link'
 import * as React from 'react'
+import { useHoverMenu } from '@/app/(dashboard)/_components/use-hover-menu'
 
 export type NavUserUser = {
   name: string
@@ -65,6 +66,7 @@ export function NavUser({
   isSuperAdmin,
 }: NavUserProps) {
   const { isMobile } = useSidebar()
+  const hoverMenu = useHoverMenu()
   // false on the server and during hydration, true on the client after that.
   const mounted = React.useSyncExternalStore(subscribeToNothing, () => true, () => false)
   
@@ -92,8 +94,8 @@ export function NavUser({
   return (
     <SidebarMenu>
       <SidebarMenuItem>
-        <DropdownMenu modal={false}>
-          <DropdownMenuTrigger asChild>
+        <DropdownMenu modal={false} {...hoverMenu.menuProps}>
+          <DropdownMenuTrigger asChild {...hoverMenu.triggerProps}>
             <SidebarMenuButton
               size='lg'
               className='relative data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground focus:outline-none focus-visible:outline-none focus:ring-0 focus-visible:ring-0'
@@ -128,6 +130,7 @@ export function NavUser({
             </SidebarMenuButton>
           </DropdownMenuTrigger>
           <DropdownMenuContent
+            {...hoverMenu.contentProps}
             className='w-[--radix-dropdown-menu-trigger-width] min-w-56 rounded-lg'
             side={isMobile ? 'bottom' : 'right'}
             align='end'

@@ -4,6 +4,7 @@
 
 import { ChevronDown, ChevronRight, Folder, Loader2, Plus } from 'lucide-react'
 import * as React from 'react'
+import { useHoverMenu } from '@/app/(dashboard)/_components/use-hover-menu'
 
 import { CreateWorkspaceDialog } from '@/app/(dashboard)/_components/create-workspace-dialog'
 import {
@@ -36,6 +37,7 @@ export function WorkspaceSwitcher({
   orgId: string
 }) {
   const { isMobile } = useSidebar()
+  const hoverMenu = useHoverMenu()
   const [open, setOpen] = React.useState(false)
   const [isPending, startTransition] = React.useTransition()
 
@@ -44,8 +46,8 @@ export function WorkspaceSwitcher({
   return (
     <SidebarMenu>
       <SidebarMenuItem>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
+        <DropdownMenu {...hoverMenu.menuProps}>
+          <DropdownMenuTrigger asChild {...hoverMenu.triggerProps}>
             <SidebarMenuButton
               size='lg'
               className='data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground'
@@ -69,6 +71,7 @@ export function WorkspaceSwitcher({
             </SidebarMenuButton>
           </DropdownMenuTrigger>
           <DropdownMenuContent
+            {...hoverMenu.contentProps}
             className='w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg'
             align='start'
             side={isMobile ? 'bottom' : 'right'}
