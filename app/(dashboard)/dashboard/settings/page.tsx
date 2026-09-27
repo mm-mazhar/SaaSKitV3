@@ -1,5 +1,6 @@
 // app/(dashboard)/dashboard/settings/page.tsx
 
+import { DashboardPageHeader } from '@/app/(dashboard)/_components/page-header'
 import { getCachedUser } from '@/app/lib/supabase/server'
 import { UserSettingsForm } from '@/app/(dashboard)/_components/user-settings-form'
 import {
@@ -26,23 +27,17 @@ export default async function SettingPage() {
 
   return (
     <div className='flex flex-1 flex-col gap-4 p-4 pt-0'>
-      <div className='flex items-center justify-between'>
-        <div className='grid gap-1'>
-          <h1 className='text-3xl md:text-4xl'>Settings</h1>
-          <p className='text-lg text-muted-foreground'>Your Profile settings</p>
-        </div>
-      </div>
+      <DashboardPageHeader title='Settings' description='Your profile and how the app looks for you.' />
 
-      <Card>
+      <Card className='max-w-2xl'>
         <CardHeader>
-          <CardTitle>General Data</CardTitle>
-          <CardDescription>
-            Please provide general information about yourself. Please dont
-            forget to save
-          </CardDescription>
+          <CardTitle>
+            <h2>Profile</h2>
+          </CardTitle>
+          <CardDescription>Your display name and color scheme. Changes apply after you save.</CardDescription>
         </CardHeader>
-        <CardContent className='pt-3'>
-          <UserSettingsForm 
+        <CardContent>
+          <UserSettingsForm
             defaultName={data?.name ?? null}
             defaultEmail={data?.email ?? ''}
             defaultColorScheme={data?.colorScheme ?? null}

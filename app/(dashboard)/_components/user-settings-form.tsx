@@ -5,13 +5,14 @@
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '@/app/(dashboard)/_components/ui/select'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/app/(dashboard)/_components/ui/select'
 import { useToast } from '@/components/ToastProvider'
 import { orpc } from '@/lib/orpc/client'
 import { useORPCMutation } from '@/hooks/use-orpc-mutation'
+import { cn } from '@/lib/utils'
 import { useRouter } from 'next/navigation'
 import * as React from 'react'
-import { COLOR_SCHEME_LABELS, COLOR_SCHEMES, DEFAULT_COLOR_SCHEME } from '@/lib/constants'
+import { COLOR_SCHEME_LABELS, COLOR_SCHEMES, DEFAULT_COLOR_SCHEME, type ColorScheme } from '@/lib/constants'
 
 interface UserSettingsFormProps {
   defaultName: string | null
@@ -19,11 +20,22 @@ interface UserSettingsFormProps {
   defaultColorScheme: string | null
 }
 
+/**
+ * A dot in the scheme's own accent: the scheme class redefines --primary on this element,
+ * so `bg-primary` resolves to that scheme's color in the current light/dark mode.
+ */
+function SchemeSwatch({ scheme }: { scheme: ColorScheme }) {
+  return <span aria-hidden='true' className={cn(scheme, 'bg-primary ring-border size-3 shrink-0 rounded-full ring-1')} />
+}
+
 export function UserSettingsForm({ defaultName, defaultEmail, defaultColorScheme }: UserSettingsFormProps) {
-  const [name, setName] = React.useState(defaultName ?? '')
-  const [colorScheme, setColorScheme] = React.useState(defaultColorScheme ?? DEFAULT_COLOR_SCHEME)
+  const initialName = defaultName ?? ''
+  const initialColorScheme = defaultColorScheme ?? DEFAULT_COLOR_SCHEME
+  const [name, setName] = React.useState(initialName)
+  const [colorScheme, setColorScheme] = React.useState(initialColorScheme)
   const { show } = useToast()
   const router = useRouter()
+  const fieldId = React.useId()
 
   const { mutate, isPending } = useORPCMutation(() =>
     orpc.user.updateProfile.mutationOptions({
@@ -37,56 +49,62 @@ export function UserSettingsForm({ defaultName, defaultEmail, defaultColorScheme
     })
   )
 
+  const isDirty = name !== initialName || colorScheme !== initialColorScheme
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     mutate({ name, colorScheme })
   }
 
   return (
-    <form onSubmit={handleSubmit}>
-      <div className='space-y-4'>
-        <div className='space-y-1'>
-          <Label>Your Name</Label>
-          <Input
-            type='text'
-            placeholder='Your Name'
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-          />
-        </div>
-        <div className='space-y-1'>
-          <Label>Your Email</Label>
-          <Input
-            type='email'
-            placeholder='Your Email'
-            disabled
-            defaultValue={defaultEmail}
-          />
-        </div>
-
-        <div className='space-y-1'>
-          <Label>Color Scheme</Label>
-          <Select value={colorScheme} onValueChange={setColorScheme}>
-            <SelectTrigger className='w-full'>
-              <SelectValue placeholder='Select a color' />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectGroup>
-                <SelectLabel>Color</SelectLabel>
-                {COLOR_SCHEMES.map((scheme) => (
-                  <SelectItem key={scheme} value={scheme}>
-                    {COLOR_SCHEME_LABELS[scheme]}
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            </SelectContent>
-          </Select>
-        </div>
+    <form onSubmit={handleSubmit} className='grid gap-6'>
+      <div className='grid gap-2'>
+        <Label htmlFor={`${fieldId}-name`}>Name</Label>
+        <Input
+          id={`${fieldId}-name`}
+          type='text'
+          autoComplete='name'
+          placeholder='Your name'
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
       </div>
 
-      <div className='pt-6'>
-        <Button type='submit' disabled={isPending} className='w-fit'>
-          {isPending ? 'Saving...' : 'Save Now'}
+      <div className='grid gap-2'>
+        <Label htmlFor={`${fieldId}-email`}>Email</Label>
+        <Input
+          id={`${fieldId}-email`}
+          type='email'
+          readOnly
+          aria-describedby={`${fieldId}-email-hint`}
+          className='text-muted-foreground'
+          defaultValue={defaultEmail}
+        />
+        <p id={`${fieldId}-email-hint`} className='text-muted-foreground text-xs'>
+          Your sign-in address. It can&apos;t be changed here.
+        </p>
+      </div>
+
+      <div className='grid gap-2'>
+        <Label htmlFor={`${fieldId}-scheme`}>Color scheme</Label>
+        <Select value={colorScheme} onValueChange={setColorScheme}>
+          <SelectTrigger id={`${fieldId}-scheme`} className='w-full sm:w-64'>
+            <SelectValue placeholder='Select a color scheme' />
+          </SelectTrigger>
+          <SelectContent>
+            {COLOR_SCHEMES.map((scheme) => (
+              <SelectItem key={scheme} value={scheme}>
+                <SchemeSwatch scheme={scheme} />
+                {COLOR_SCHEME_LABELS[scheme]}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div>
+        <Button type='submit' disabled={isPending || !isDirty}>
+          {isPending ? 'Saving…' : 'Save changes'}
         </Button>
       </div>
     </form>
