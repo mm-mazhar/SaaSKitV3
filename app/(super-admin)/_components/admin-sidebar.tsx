@@ -2,6 +2,7 @@
 
 'use client';
 
+import { HOVER_MENU_MOTION_CLASS, useHoverMenu } from '@/app/(dashboard)/_components/use-hover-menu';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarRail } from '@/app/(dashboard)/_components/sidebar';
 import { createClient } from '@/app/lib/supabase/client';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -14,7 +15,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { ArrowLeft, BarChart3, Building2, ChevronDown, ChevronsUpDown, CreditCard, LayoutDashboard, LogOut, Settings, Shield, Users } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { ArrowLeft, BarChart3, Building2, ChevronDown, CreditCard, EllipsisVertical, LayoutDashboard, LogOut, Settings, Shield, Users } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { memo, useEffect, useState } from 'react';
@@ -44,6 +46,7 @@ type AdminUser = {
 function AdminSidebarUser() {
   const [user, setUser] = useState<AdminUser | null>(null);
   const router = useRouter();
+  const hoverMenu = useHoverMenu();
 
   useEffect(() => {
     const supabase = createClient();
@@ -68,8 +71,8 @@ function AdminSidebarUser() {
   return (
     <SidebarMenu>
       <SidebarMenuItem>
-        <DropdownMenu modal={false}>
-          <DropdownMenuTrigger asChild>
+        <DropdownMenu modal={false} {...hoverMenu.menuProps}>
+          <DropdownMenuTrigger asChild {...hoverMenu.triggerProps}>
             <SidebarMenuButton size="lg" className="relative data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground focus-visible:ring-0 focus-visible:ring-offset-0">
               <Avatar className="h-8 w-8 rounded-lg">
                 <AvatarImage src={user.avatar} alt={user.name} />
@@ -79,10 +82,20 @@ function AdminSidebarUser() {
                 <span className="truncate font-medium">{user.name}</span>
                 <span className="truncate text-xs">{user.email}</span>
               </div>
-              <ChevronsUpDown className="ml-auto size-4" />
+              <EllipsisVertical
+                aria-hidden="true"
+                className="text-sidebar-foreground/60 group-hover/menu-item:text-sidebar-foreground in-data-[state=open]:text-sidebar-foreground ml-auto size-4 transition-colors"
+              />
             </SidebarMenuButton>
           </DropdownMenuTrigger>
-          <DropdownMenuContent className="w-[--radix-dropdown-menu-trigger-width] min-w-56 rounded-lg focus-visible:ring-0 focus-visible:ring-offset-0" side="right" align="end" sideOffset={4} onCloseAutoFocus={(e) => e.preventDefault()}>
+          <DropdownMenuContent
+            {...hoverMenu.contentProps}
+            className={cn('w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg focus-visible:ring-0 focus-visible:ring-offset-0', HOVER_MENU_MOTION_CLASS)}
+            side="right"
+            align="end"
+            sideOffset={4}
+            onCloseAutoFocus={(e) => e.preventDefault()}
+          >
             <DropdownMenuLabel className="p-0">
               <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
                 <Avatar className="h-8 w-8 rounded-lg">
