@@ -260,7 +260,7 @@ export default async function BillingPage() {
 
   return (
     <div className='flex flex-1 flex-col gap-4 p-4 pt-0'>
-      <div className='mx-auto flex w-full max-w-6xl flex-col gap-6'>
+      <div className='flex w-full max-w-6xl flex-col gap-6'>
         <DashboardPageHeader
           title='Billing'
           description={<>Credits, plan and invoices for {org.name}.</>}
