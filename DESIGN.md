@@ -1,430 +1,289 @@
-# SaaS Kit v3 — Design System
-
-**Aesthetic:** Premium/Enterprise Minimalism  
-**Version:** 1.0  
-**Last Updated:** 2026-09-26
-
+---
+name: SaaS Kit V3
+description: A multi-tenant SaaS starter drawn as an architect's drawing set — ink on paper by day, a night blueprint by dark.
+colors:
+  signal-green: "oklch(72.887% 0.21192 147.841)"
+  signal-green-night: "oklch(0.696 0.17 162.48)"
+  signal-green-ink: "oklch(0.3 0.095 152.535)"
+  signal-green-night-ink: "oklch(0.26 0.06 160)"
+  focus-green: "oklch(0.723 0.219 149.579)"
+  drafting-ink: "oklch(14.077% 0.0044 285.776)"
+  drafting-paper: "oklch(1 0 0)"
+  night-blueprint: "oklch(0.141 0.005 285.823)"
+  night-sheet: "oklch(0.21 0.006 285.885)"
+  chalk: "oklch(0.985 0 0)"
+  graphite: "oklch(0.552 0.016 285.938)"
+  graphite-night: "oklch(0.705 0.015 286.067)"
+  tracing-wash: "oklch(0.967 0.001 286.375)"
+  tracing-wash-night: "oklch(0.274 0.006 286.033)"
+  hairline: "oklch(0.92 0.004 286.32)"
+  hairline-night: "oklch(1 0 0 / 10%)"
+  redline: "oklch(0.577 0.245 27.325)"
+  redline-night: "oklch(0.704 0.191 22.216)"
+  neutral-ink: "oklch(0.205 0 0)"
+  neutral-chalk: "oklch(0.922 0 0)"
+typography:
+  display:
+    fontFamily: "Bricolage Grotesque, ui-sans-serif, sans-serif"
+    fontSize: "clamp(3rem, 6vw, 5.25rem)"
+    fontWeight: 600
+    lineHeight: 0.98
+    letterSpacing: "-0.035em"
+  headline:
+    fontFamily: "Bricolage Grotesque, ui-sans-serif, sans-serif"
+    fontSize: "clamp(2.25rem, 4vw, 3rem)"
+    fontWeight: 600
+    lineHeight: 1.05
+    letterSpacing: "-0.02em"
+  title:
+    fontFamily: "Bricolage Grotesque, ui-sans-serif, sans-serif"
+    fontSize: "1.5rem"
+    fontWeight: 600
+    lineHeight: 1.2
+    letterSpacing: "-0.02em"
+  body:
+    fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 400
+    lineHeight: 1.625
+  accent:
+    fontFamily: "Instrument Serif, Georgia, serif"
+    fontWeight: 400
+    letterSpacing: "normal"
+  label:
+    fontFamily: "IBM Plex Mono, ui-monospace, monospace"
+    fontSize: "11px"
+    fontWeight: 400
+    letterSpacing: "0.18em"
+rounded:
+  sm: "calc(0.65rem - 4px)"
+  md: "calc(0.65rem - 2px)"
+  lg: "0.65rem"
+  xl: "calc(0.65rem + 4px)"
+spacing:
+  gutter-sm: "1rem"
+  gutter-md: "1.5rem"
+  gutter-lg: "2rem"
+  sheet-grid-minor: "24px"
+  sheet-grid-major: "120px"
+  section: "6rem"
+  section-lg: "8rem"
+components:
+  button-primary:
+    backgroundColor: "{colors.signal-green}"
+    textColor: "{colors.signal-green-ink}"
+    rounded: "{rounded.md}"
+    height: "2.25rem"
+    padding: "0 1rem"
+  button-primary-marketing:
+    backgroundColor: "{colors.signal-green}"
+    textColor: "{colors.signal-green-ink}"
+    rounded: "{rounded.md}"
+    height: "44px"
+    padding: "0 1.5rem"
+  button-outline:
+    backgroundColor: "{colors.drafting-paper}"
+    textColor: "{colors.drafting-ink}"
+    rounded: "{rounded.md}"
+    height: "2.25rem"
+    padding: "0 1rem"
+  chip-filter:
+    backgroundColor: "{colors.drafting-paper}"
+    textColor: "{colors.graphite}"
+    rounded: "{rounded.sm}"
+    height: "2.25rem"
+    padding: "0 0.75rem"
+  chip-filter-active:
+    backgroundColor: "{colors.drafting-ink}"
+    textColor: "{colors.drafting-paper}"
+    rounded: "{rounded.sm}"
+    height: "2.25rem"
+    padding: "0 0.75rem"
+  input:
+    backgroundColor: "{colors.drafting-paper}"
+    textColor: "{colors.drafting-ink}"
+    rounded: "{rounded.md}"
+    height: "2.25rem"
+    padding: "0.25rem 0.75rem"
+  card:
+    backgroundColor: "{colors.drafting-paper}"
+    textColor: "{colors.drafting-ink}"
+    rounded: "{rounded.xl}"
+    padding: "1.5rem"
+  keynote:
+    backgroundColor: "{colors.drafting-paper}"
+    textColor: "{colors.drafting-ink}"
+    size: "1.5rem"
 ---
 
-## Vision
+# Design System: SaaS Kit V3
 
-A **sophisticated, refined SaaS interface** for high-end B2B products. Think Stripe, Linear, or Figma—clean, purposeful, with meticulous attention to detail. No noise. Every pixel serves a purpose. Premium feel emerges from precision, not decoration.
+## Overview
 
-**Core principles:**
-- Generous white space
-- Refined typography hierarchy
-- High contrast, accessible
-- Subtle, purposeful shadows and borders
-- Smooth, confident interactions
-- Dark-first color palette (sophisticated)
+**Creative North Star: "The Architect's Drawing Set"**
 
----
+The product is a building kit for SaaS, so the interface is drawn like one. Every marketing page is a numbered sheet in a set (A-101 on the landing page through A-501 at sign-in, S-01/S-02 for the legal documents, A-900 for the closing sheet in the footer). Sheets sit on engineering paper, carry rulers, sheet numbers and title blocks, and annotate themselves in small monospace capitals the way a draftsperson labels a drawing. The landing hero is the building itself: a live 3D architectural model in which each floor is an organization, rooms are workspaces, and lit points are members.
 
-## Color System
+The same drawing works in two lights. In light mode it is ink on white drafting paper; in dark mode it is a night blueprint, near-black with chalk-white line work. Everything is drawn from the scheme tokens, so the Green scheme inks the accents in signal green, Green Extended and Orange ink them in forest green and burnt orange on cool slate neutrals, and the Neutral scheme renders the whole set in monochrome graphite. Four schemes × two modes = eight valid renderings of every screen; none may be treated as an afterthought.
 
-### Primary Palette (Dark Theme — Default)
+The set has two registers. The **marketing site is the expressive layer**: large display type, an italic-serif accent word per headline, hatching, dimension lines, keynotes, a 3D model. The **product (dashboard and admin) is the operational layer**: the same tokens and type, shadcn/ui components at a dense 14px root, no drafting ornament. Brand shows up in the product through precise details, not decoration.
 
-```css
-/* Base: Deep charcoal/navy foundation */
---background: #0f1117        /* Page background: deep navy-black */
---foreground: #e6edf3        /* Text: soft white for contrast */
+**Key Characteristics:**
+- Numbered sheets, rulers, title blocks and keynotes on marketing surfaces
+- Hairline rules and ruled grids instead of floating cards and heavy shadows
+- One italic-serif accent word per headline; everything else is Bricolage or Inter
+- Small monospace capitals for annotations, never for sentences
+- Every color comes from a scheme token; eight renderings (Green/Green Extended/Orange/Neutral × light/dark) are all first-class
+- Dense operational product UI (14px root) beneath an airy, editorial marketing site
 
-/* Cards & surfaces */
---card: #161b22              /* Card background: slightly lighter than page */
---card-foreground: #e6edf3   /* Card text: same as foreground */
+## Colors
 
-/* Interactive elements */
---primary: #58a6ff           /* Primary action: refined blue */
---primary-foreground: #0f1117/* Primary text: dark on light bg */
+A restrained ink-and-paper neutral base with a single accent per scheme (signal green, forest green, burnt orange, or graphite in Neutral), used for highlights, not for surfaces.
 
---secondary: #21262d         /* Secondary background: muted surface */
---secondary-foreground: #c9d1d9 /* Secondary text: medium contrast */
+Four color schemes ship, selected per user (`User.colorScheme`, default `theme-green`, applied as a class on `<body>`), each with light and dark modes (`.dark` on `<html>`, default dark). The list lives in `COLOR_SCHEMES` (`lib/constants.ts`), which drives the settings picker and the API's validation; adding a scheme means a `.theme-*` / `.dark .theme-*` pair in `app/globals.css` plus an entry there. The tokens in the frontmatter are the Green scheme's light values plus their `-night` counterparts; the Neutral scheme swaps the accent for `neutral-ink` (light) and `neutral-chalk` (dark) and uses pure-gray neutrals. Green Extended and Orange are described below. The normative source is `app/globals.css`.
 
-/* Accents & semantics */
---accent: #79c0ff            /* Accent: lighter blue for highlights */
---accent-foreground: #0f1117
+### Primary
+- **Signal Green** (`--primary`, light): the accent. Primary buttons, the 3D model's lit rooms and members, keynote rings, accent-word underlines, icons in schedules, timeline dots. Its night variant **Signal Green Night** is a cooler, deeper green that holds up on the blueprint.
+- **Signal Green Ink** / **Signal Green Night Ink** (`--primary-foreground`): dark green-black text on Signal Green in both modes (5.8:1 light, 6.2:1 dark). Never white: white on the night green is only 2.35:1.
+- **Focus Green** (`--ring`): focus rings and the sidebar's active accent.
 
---muted: #30363d             /* Muted surfaces */
---muted-foreground: #8b949e  /* Muted text: lower emphasis */
+### Neutral
+- **Drafting Ink** / **Chalk**: primary text in light / dark mode. Also the line work of the 3D model and the active state of filter chips.
+- **Drafting Paper** / **Night Blueprint**: page background in light / dark. **Night Sheet** is the raised card surface in dark mode.
+- **Graphite** / **Graphite Night** (`--muted-foreground`): secondary text, annotations, metadata, the grid of the 3D model.
+- **Tracing Wash** / **Tracing Wash Night** (`--muted`, `--accent`, `--secondary`): hover fills, schedule row hovers, secondary surfaces.
+- **Hairline** / **Hairline Night** (`--border`): every rule, ruled grid, card edge and divider. The night variant is 10% white.
+- **Redline** / **Redline Night** (`--destructive`): errors and destructive actions only.
 
-/* Feedback colors */
---destructive: #f85149       /* Error/danger: red */
---border: #30363d            /* Borders: subtle, low contrast */
---input: #0d1117             /* Input background */
---ring: #58a6ff              /* Focus ring: primary blue */
+### Green Extended and Orange
+Both share a cool slate neutral base (ink `oklch(0.148 0.004 228.8)`, night sheet `oklch(0.218 0.008 223.9)`, slate muted text) and a near-white `--primary-foreground`. White text passes on both accents: Green Extended 4.7:1 light / 6.8:1 dark, Orange 4.9:1 / 6.9:1.
+- **Green Extended**: forest green (`oklch(0.527 0.154 150.069)` light, `oklch(0.448 0.119 151.328)` dark). Its charts run in an amber-to-rust ramp.
+- **Orange**: burnt orange (`oklch(0.553 0.195 38.402)` light, `oklch(0.47 0.157 37.304)` dark). Its charts run in a slate ramp.
+- Their `--sidebar-primary` is a brighter tint that fails with the near-white foreground (2.1–3.4:1). Nothing uses that token today; if a component starts filling with it, retune its foreground first (The Ink-On-Signal Rule).
 
-/* Chart colors (accessible palette) */
---chart-1: #58a6ff
---chart-2: #79c0ff
---chart-3: #d29922
---chart-4: #3fb950
---chart-5: #f85149
-```
+Charts use the scheme's `--chart-1…5` categorical palette (dashboard only).
 
-### Light Theme (Alternative)
+### Named Rules
+**The Token-Only Rule.** No raw palette colors (`emerald-500`, `#58a6ff`, `rgba(...)`) in components. Every color resolves from a scheme token or a `color-mix()` of tokens, because anything else breaks in most of the eight renderings. Exceptions are third-party brand marks (the Google logo) and raster assets.
 
-```css
---background: #ffffff
---foreground: #0f1117
---card: #f6f8fa
---card-foreground: #0f1117
---primary: #0969da
---primary-foreground: #ffffff
---secondary: #f0f6fc
---secondary-foreground: #24292f
---accent: #0f6bff
---accent-foreground: #ffffff
---muted: #eaeef2
---muted-foreground: #57606a
---destructive: #d1242f
---border: #d0d7de
---input: #f6f8fa
---ring: #0969da
-```
+**The Signal-Not-Surface Rule.** Signal Green marks things; it does not fill areas. Buttons and small markers only. No green section backgrounds, no green body text.
 
-### Design Tokens
+**The Accent-Is-Not-Text Rule.** In the Green scheme, never set small text in `text-primary`: Signal Green on paper is ≈2.2:1. Use `text-foreground` for small labels and keep green for rings, dots, underlines and icons.
 
-**Radius:** 8px (base)
-- Small: 4px (buttons, small elements)
-- Medium: 6px (cards, containers)
-- Large: 8px (modals, major surfaces)
-- XL: 12px (hero sections, large containers)
-
-**Shadow system:**
-- None: default, keeps design clean
-- sm: `0 1px 2px 0 rgba(0, 0, 0, 0.08)` (subtle lift for cards)
-- md: `0 4px 6px -1px rgba(0, 0, 0, 0.12)` (medium lift)
-- lg: `0 10px 15px -3px rgba(0, 0, 0, 0.2)` (prominent modals)
-- focus: 2px blue outline (accessibility)
-
-**Border widths:**
-- Default: 1px (subtle)
-- Input/select: 1px (normal state), 2px (focus)
-
----
+**The Ink-On-Signal Rule.** Text on a Signal Green fill is always the dark Signal Green Ink, in both modes, at ≥ 4.5:1 (currently 5.8:1 light, 6.2:1 dark). Retune `--primary-foreground` rather than overriding colors on individual buttons. The sidebar's primary pair follows the same rule.
 
 ## Typography
 
-### Font Stack
+**Display Font:** Bricolage Grotesque (with ui-sans-serif, sans-serif)
+**Body Font:** Inter (with ui-sans-serif, system-ui)
+**Accent Font:** Instrument Serif, italic (with Georgia, serif), marketing only
+**Label/Mono Font:** IBM Plex Mono (with ui-monospace), marketing only
 
-**Display (Headings):**
-- Font: Bricolage Grotesque (keep, but refined usage)
-- Only use for page titles (h1)
-- Never for inline or body text
+**Character:** A characterful, slightly quirky grotesque for headlines against a neutral, dense workhorse sans; an italic serif appears exactly once per headline like a hand-lettered note on a technical drawing, and small monospace capitals do the labelling.
 
-**Body:**
-- Font: Inter
-- All body text, labels, small text
+Bricolage and Inter load globally (`app/layout.tsx`); Instrument Serif and IBM Plex Mono load only in the marketing layout (`app/(marketing)/_components/drafting/fonts.ts`), exposed as the `font-accent` and `font-annotation` utilities. The root font size is **87.5%** (`html { font-size: 87.5% }`): 14px at the browser default, and still scaling with the visitor's font-size preference. Every rem-based size is therefore 87.5% of Tailwind's nominal value — deliberate, for dashboard density — so a nominal `h-11` is 38.5px, not 44px.
 
-### Sizing & Scale
+### Hierarchy
+- **Display** (600, 3rem → 5.25rem, line-height 0.98, tracking −0.035em): the landing hero `<h1>` and secondary-page `<h1>`s. Balanced wrapping.
+- **Headline** (600, 2.25rem → 3rem, line-height 1.05): section `<h2>`s inside sheet headers.
+- **Title** (600, 1.25–1.5rem, tracking tight): `<h3>` for schedule rows, phases, cards, dashboard page titles.
+- **Body** (400, 1rem = 14px, line-height ~1.6): paragraphs and ledes (`text-lg` on marketing). Keep ledes to ~40rem (`max-w-2xl`).
+- **Accent** (Instrument Serif italic 400, inherits the heading size, underlined with a 2px Signal Green decoration): one word or short phrase per headline — "*weekend*", "*already drawn*", "*questions*".
+- **Label** (IBM Plex Mono 400, 11px, tracking 0.18em, uppercase): sheet numbers, annotations, dt labels, table/metadata captions.
 
-```css
-/* Headings */
-h1: 32px / 1.2 line-height / 700 weight (page title)
-h2: 24px / 1.25 line-height / 600 weight
-h3: 20px / 1.3 line-height / 600 weight
-h4: 16px / 1.4 line-height / 600 weight
+### Named Rules
+**The One-Accent Rule.** At most one italic-serif accent per headline, and none in body copy, buttons or labels.
 
-/* Body */
-body-lg: 16px / 1.6 line-height / 400 weight (prose)
-body: 14px / 1.5 line-height / 400 weight (default)
-body-sm: 13px / 1.5 line-height / 400 weight
-body-xs: 12px / 1.4 line-height / 400 weight
+**The Label-Not-Sentence Rule.** Monospace capitals are for short labels (≤ 4 words). Never set a sentence, a button or an error message in them.
 
-/* Labels & UI */
-label: 13px / 1.2 line-height / 500 weight
-caption: 12px / 1.3 line-height / 400 weight
-```
+## Layout
 
-### Color Usage
+A single centered measure: `max-w-6xl`, widening to `76rem` at `lg` (`MARKETING_SURFACE_MAX_WIDTH`), with gutters of 1rem / 1.5rem / 2rem at base / `sm` / `lg` (`DRAFTING_CONTAINER`). Marketing sections breathe (`py-24` → `md:py-32`); section headers use a **12-column sheet header**: sheet label in columns 1–3, headline and lede in 4–12, with a hairline rule above.
 
-- **Heading (h1-h4):** foreground (high contrast)
-- **Body text:** foreground with 85% opacity for secondary content
-- **Labels:** secondary-foreground (medium contrast)
-- **Captions:** muted-foreground (low emphasis)
-- **Links:** accent (blue), underlined on hover
-- **Error text:** destructive color
+Content is arranged in **ruled schedules and grids** rather than card mosaics: features, values and FAQs are numbered rows separated by hairlines; contact channels and title blocks are bordered cell grids (`border-t border-l` on the grid, `border-r border-b` on each cell, so rules never double). The engineering-paper background (24px minor / 120px major grid) sits behind page headers and fades radially.
 
----
+Responsive behavior: every multi-column layout collapses to one column below `md`; the hero stacks copy above the 3D model (square on mobile, 4:3 from `sm`); schedule rows drop their secondary columns (e.g. the FAQ discipline column) on small screens; 3D callouts hide below `sm`. The product UI uses the shadcn sidebar layout with a collapsible sidebar on mobile.
+
+## Elevation & Depth
+
+Flat by default, with depth expressed through **tonal layering and hairlines**. Light mode lifts cards by border alone (`--card` equals the paper). Dark mode lifts with Night Sheet against Night Blueprint. Shadows are rare and purposeful.
+
+### Shadow Vocabulary
+- **Sheet lift** (`box-shadow: 0 30px 60px -30px color-mix(in oklab, var(--foreground) 30%, transparent)`): the sign-in sheet and the plan-view drawing, which read as a sheet of paper lying on the table.
+- **Component default** (shadcn `shadow-xs` / `shadow-sm`): buttons and cards in the product UI.
+- **Featured edge** (a `border-primary` hairline, no shadow): the featured pricing plan on marketing surfaces.
+
+### Named Rules
+**The Paper-Not-Glass Rule.** Surfaces are paper or sheet, never frosted glass. Backdrop blur is limited to small overlays that sit on moving content (3D callouts, the fixed header on scroll).
+
+## Shapes
+
+Soft, small radii from a single token: `--radius` is 0.65rem (Green) or 0.625rem (Neutral, Green Extended, Orange), with `sm/md/lg/xl` derived from it. Buttons and inputs use `md`, cards `xl`, filter chips and keynote legends `sm`, keynotes are full circles. Marketing layouts favor **square-cornered ruled grids** (title blocks, contact channels, schedules) over rounded cards; rounding is kept for interactive controls and freestanding sheets.
+
+Recurring geometry: hairline dimension lines with end ticks, tick-marked rulers aligned to the 24/120px grid, 45° hatching on "section cut" panels, and the isometric/orthographic axonometry of the 3D model.
 
 ## Components
 
 ### Buttons
-
-**Primary Button**
-- Background: primary (blue)
-- Text: primary-foreground (dark)
-- Padding: 8px 16px (small), 12px 24px (large)
-- Border radius: 6px
-- Border: none
-- Font: 14px / 500 weight
-- Hover: brightness 1.1 (slightly lighter)
-- Active: brightness 0.95 (darker)
-- Disabled: opacity 0.5, cursor not-allowed
-- Focus: 2px blue ring (offset 2px)
-
-**Secondary Button**
-- Background: secondary
-- Text: secondary-foreground
-- Same padding/radius/typography
-- Hover: darker background
-
-**Ghost Button**
-- Background: transparent
-- Text: foreground
-- Border: 1px solid border
-- Hover: background secondary
-
-**Destructive Button**
-- Background: destructive
-- Text: white
-- Hover: brightness 0.9
-
-### Cards
-
-- Background: card
-- Border: 1px solid border
-- Border radius: 8px
-- Padding: 20px
-- Shadow: sm (subtle lift)
-- Hover: shadow md (optional, for interactive cards)
-
-### Inputs & Selects
-
-- Background: input
-- Border: 1px solid border
-- Border radius: 6px
-- Padding: 8px 12px
-- Font: 14px / 400
-- Placeholder: muted-foreground (70% opacity)
-- Focus: 2px primary ring, border-color primary
-- Error: border destructive, error text below
-
-### Tables
-
-- Header background: secondary
-- Row background: transparent
-- Row hover: background secondary (8% opacity)
-- Borders: 1px solid border (subtle)
-- Padding: 12px (cells)
-- Font: 14px body
-- Striped (optional): alternating row backgrounds for readability
-
-### Dialogs & Modals
-
-- Background: background (full page), card (modal overlay)
-- Border: 1px solid border
-- Border radius: 8px
-- Shadow: lg (prominent)
-- Padding: 24px
-- Close button: top-right corner, muted color, hover → foreground
-
-### Sidebar
-
-- Background: secondary (slightly lighter than page)
-- Text: foreground
-- Hover: background muted
-- Active item: background primary, text white
-- Borders: 1px right border (subtle)
-
-### Topbar
-
-- Background: background
-- Border bottom: 1px solid border
-- Height: 56px
-- Padding: 0 16px
-- Flex: center vertically
-
----
-
-## Spacing System
-
-Use 4px base grid for consistency.
-
-```css
-xs: 4px    (minimal)
-sm: 8px    (default small)
-md: 12px   (default medium)
-lg: 16px   (default large)
-xl: 24px   (sections)
-2xl: 32px  (major spacing)
-3xl: 48px  (between major sections)
-```
-
-### Application
-
-- **Button padding:** 8px 16px (2 × sm)
-- **Card padding:** 20px (md + lg)
-- **Form input padding:** 8px 12px
-- **Page margins:** 16-24px (mobile), 32px (desktop)
-- **Heading spacing:** 8px below (h1-h3), 4px below (h4)
-- **Paragraph spacing:** 12px below
-- **List item spacing:** 8px
-
----
-
-## Motion & Transitions
-
-### Easing
-
-- **Standard:** cubic-bezier(0.4, 0, 0.2, 1) — confident, smooth
-- **Emphasized:** cubic-bezier(0.34, 1.56, 0.64, 1) — subtle spring, only for delightful micro-interactions
-- **Decelerate:** cubic-bezier(0, 0, 0.2, 1) — slowing exit
-
-### Duration
-
-- **Micro-interactions:** 150ms (hover, focus)
-- **Transitions:** 200ms (modal opens, page transitions)
-- **Animations:** 300-400ms (entrance, staggered reveals)
-
-### Usage Guidelines
-
-- **Never:** Animate every element. Each animation must serve a purpose.
-- **Do:** Animate entrances (opacity + offset), hover states (subtle color/scale), loading states
-- **Avoid:** Bouncy, distracting animations. Prefer smooth, confident motion.
-
----
-
-## Responsive Design
-
-### Breakpoints
-
-- **Mobile:** 0-640px (default stack, full-width)
-- **Tablet:** 640px-1024px (2-column where appropriate)
-- **Desktop:** 1024px+ (full layout)
-
-### Principles
-
-- **Mobile-first:** Design for 320px, then enhance
-- **Touch targets:** Minimum 44px × 44px
-- **Font sizes:** Scale down on mobile (12px body, 20px h2)
-- **Spacing:** Reduce on mobile (8px → 4px)
-- **Sidebars:** Collapse to hamburger menu on mobile
-
----
-
-## Dark Mode
-
-### Implementation
-
-- Use `@supports (color: light-dark(...))` for CSS native dark mode
-- Or use `dark:` Tailwind prefix (fallback)
-- **Default:** Dark theme (premium aesthetic)
-- **Alternative:** Light theme (for accessibility, no compromise)
-
-### Contrast
-
-- **Dark mode:** light text (#e6edf3) on dark background (#0f1117)
-  - Contrast ratio: 15.2:1 (AAA)
-- **Light mode:** dark text (#0f1117) on light background (#ffffff)
-  - Contrast ratio: 20:1 (AAA+)
-
----
-
-## Accessibility (WCAG AA)
-
-### Color
-
-- No information conveyed by color alone (use text labels + icons)
-- Maintain 4.5:1 contrast for body text
-- Maintain 3:1 contrast for UI components
-
-### Text
-
-- Use semantic HTML (h1-h6, p, ul, ol)
-- Avoid all caps (harder to read)
-- Max line length: 80 characters
-
-### Interaction
-
-- Keyboard navigation: Tab → focus visible (ring)
-- Focus indicator: 2px blue ring (offset 2px)
-- Form labels: always paired with input
-- Error messages: in HTML, not just color
-- Loading state: `aria-busy="true"`, spinner icon
-
-### Motion
-
-- Respect `prefers-reduced-motion` (remove animations if set)
-
----
-
-## Implementation Checklist
-
-### Phase 1: Foundation ✅
-- [x] Update tailwind.config with new color palette
-- [x] Update globals.css with new CSS variables (HSL-based dark/light themes)
-- [x] Test dark/light mode switching (root, .dark, .light classes)
-- [x] Update typography (Inter body, Bricolage for h1 only, refined scale)
-
-### Phase 2: Components ✅
-- [x] Refine Button styling (primary, secondary, ghost, destructive, outline, link)
-- [x] Refine Card styling (borders, shadows, hover transitions)
-- [x] Refine Input/Select (focus states, border styling, smooth transitions)
-- [x] Refine Label styling (size, weight, color)
-- [x] Refine Tabs styling (smooth transitions, better active state)
-
-### Phase 3: Surfaces ✅
-- [x] Marketing site (pricing cards, header, spacing refinements)
-- [x] Auth flows (structure ready for Phase 4)
-- [x] Dashboard (sidebar, topbar foundation in place)
-- [x] Admin dashboard (structure foundation in place)
-- [x] Design system utilities documented
-
-### Phase 4: Polish ✅
-- [x] Hover/active states on all interactive elements
-- [x] Focus rings on all inputs (2px ring with offset)
-- [x] Responsive design utilities (mobile-first, touch targets 44px+)
-- [x] Dark mode parity (full theming with light/.light classes)
-- [x] Accessibility improvements:
-  - [x] WCAG AA color contrast (15.2:1 dark, 20:1 light)
-  - [x] Keyboard navigation support (focus-visible)
-  - [x] Reduced motion support (@media prefers-reduced-motion)
-  - [x] Semantic HTML (breadcrumb, nav, main)
-  - [x] ARIA labels on interactive elements
-- [x] Empty states and loading animations
-- [x] Print styles for accessibility
-- [x] Breadcrumb link focus states
-- [x] Badge styling (refined padding, rounded-lg)
-- [x] Tooltip styling (secondary bg, border, shadow)
-
----
-
-## Design System Status: COMPLETE ✨
-
-**All phases completed.** The premium/enterprise design system is now fully implemented across:
-- Color system (dark-first, 5-layer HSL palette with accessible contrast)
-- Typography hierarchy (refined scale, proper weights)
-- Component library (buttons, cards, inputs, selects, badges, tooltips, tabs)
-- Marketing site (pricing, header, CTAs)
-- Dashboard foundation (sidebar, topbar, layouts)
-- Admin dashboard foundation (structure)
-- Accessibility (WCAG AA compliance, keyboard navigation, reduced motion)
-- Responsive design (mobile 320px+, tablet, desktop)
-- Dark/light mode parity
-
----
-
-## Next Actions
-
-1. **Test in browser:** Run `pnpm dev` to verify all changes
-2. **Visual review:** Check marketing site, dashboard, and admin surfaces
-3. **Accessibility check:** Test keyboard navigation and screen reader compatibility
-4. **Responsive testing:** Verify mobile (iPhone 12), tablet (iPad), desktop (1440px+)
-5. **Deploy & monitor:** Push to staging, gather user feedback
-
----
-
-## References
-
-- **Aesthetic:** Premium/Enterprise Minimalism (Stripe, Linear, Figma inspiration)
-- **Color system:** HSL-based, dark-first, accessible contrast ratios
-- **Typography:** Inter (body) + Bricolage (h1 only)
-- **Spacing:** 4px grid system, generous whitespace
-- **Shadows:** Subtle, sm/md/lg variants for depth
-- **Motion:** 200ms transitions, smooth easing (cubic-bezier(0.4, 0, 0.2, 1))
-- **Focus:** 2px ring with offset, high visibility
-
----
-
-**Status:** Ready for production. All design system phases complete.
+Confident and plain: the shadcn button, not re-skinned.
+- **Shape:** gently rounded (`{rounded.md}`).
+- **Primary:** Signal Green fill with Signal Green Ink text; 2.25rem tall in the product, and at least 44px on marketing surfaces (`h-11 min-h-[44px] px-6`, semibold).
+- **Outline:** paper fill, hairline border; the secondary action beside a primary ("View pricing", "Review FAQs").
+- **Hover / Focus:** shadcn defaults: slight fill shift on hover; 3px `--ring` at 50% on `:focus-visible`.
+- **Destructive / Ghost / Link:** shadcn variants for product UI only.
+
+### Chips
+- **Filter chips** (FAQ disciplines): `{rounded.sm}`, hairline border, IBM Plex Mono 11px caps, at least 44px tall. Active = inverted (ink fill, paper text). They are toggle buttons and expose `aria-pressed`.
+- **Parts chips** (specification "Includes"): small bordered tags on paper, 12px Inter.
+
+### Cards / Containers
+- **Product cards:** shadcn Card: `{rounded.xl}`, `--card` fill, hairline border, `shadow-sm`, 1.5rem padding.
+- **Sheets:** marketing panels (sign-in, footer closing sheet, plan-view frame) are `rounded-lg`/`rounded-xl` cards on the paper grid, optionally with the Sheet Lift shadow.
+- **Ruled cells:** title blocks, contact channels and brief panels are square cells in a shared ruled grid, 1.5–2.5rem padding.
+
+### Inputs / Fields
+- **Style:** shadcn Input: hairline `--input` border, transparent fill, `{rounded.md}`, 2.25rem tall.
+- **Focus:** border shifts to `--ring` with a 3px ring at 50%.
+- **Error:** `aria-invalid` switches border and ring to `--destructive`.
+- **Read-only values** (contact details): IBM Plex Mono value in a bordered field with a 44px icon-only copy button that has an `aria-label`.
+- **Forms:** every field has a visible `<Label>`; errors render with `role="alert"` and are linked through `aria-describedby`; confirmations use `role="status"`, never destructive red.
+
+### Navigation
+- **Marketing header:** fixed, transparent over the page, gaining a blurred paper background and hairline border after 50px of scroll (no animated border). Logo mark in `--primary` + site name; center links in muted text with 44px hit areas, darkening to the foreground on hover; primary CTA on the right; mobile menu behind a toggle that exposes `aria-expanded` / `aria-controls`.
+- **Footer:** the A-900 closing sheet (CTA), then a 12-column index: brand, link index, labelled social icon buttons.
+- **Product:** shadcn sidebar with workspace/team switchers; active item uses the sidebar accent tokens.
+
+### Sheet Header (signature)
+Section intro: IBM Plex Mono label (`A-103 · SPECIFICATION`) in the first 3 columns, a Display/Headline heading with one Accent word and an optional lede in the remaining 9, all under a hairline rule. Secondary pages use the page variant: sheet label, tick ruler, `<h1>`, lede over the paper grid.
+
+### Title Block & Keynotes (signature)
+- **Title block:** a ruled 2-column `<dl>` of label/value cells (Project, Sheet, Methods…), purely informational or decorative (`aria-hidden` when decorative).
+- **Keynote:** a 1.5rem circle with a Signal Green ring and a mono numeral, pinned over a screenshot, and repeated in a legend beneath it.
+
+### Tenant Model (signature)
+The landing hero's live 3D model (plain three.js, orthographic; a framework-free engine in `tenant-model-engine.ts` behind a thin React wrapper). Floors = organizations, rooms = workspaces, points = members; it slowly orbits, cycles through an exploded view, and leans toward the cursor. Colors are read live from the tokens, so it re-inks on scheme/mode change. DOM callouts with leader lines are pinned to 3D anchors. It is lazy-loaded client-side with an SVG line-drawing fallback, renders only while on screen, and holds a single still frame under `prefers-reduced-motion`. A visible Pause/Play control (outside the `role="img"` drawing, which carries a descriptive label) freezes it on its current frame.
+
+### Schedules & RFI Log (signature)
+Numbered, hairline-ruled rows: a mono index (`01`, `RFI-001`), an icon or discipline column, a title, and supporting text; the row fills with Tracing Wash on hover. The RFI log is an accordion: the heading wraps the button, which carries `aria-expanded` / `aria-controls`, and the answer is labelled "Response".
+
+## Do's and Don'ts
+
+### Do:
+- **Do** draw every color from a scheme token (`bg-card`, `text-muted-foreground`, `border`, `color-mix(in oklab, var(--foreground) 8%, transparent)`), and check all eight renderings: four schemes × light/dark.
+- **Do** number marketing sheets and label them in IBM Plex Mono 11px caps (`A-104 · CONSTRUCTION SEQUENCE`).
+- **Do** use one italic-serif Accent word per headline, underlined in Signal Green.
+- **Do** present lists of features, values and FAQs as numbered, hairline-ruled schedules.
+- **Do** build shared grids with `border-t border-l` on the container and `border-r border-b` on cells.
+- **Do** give every motion a `prefers-reduced-motion` alternative that keeps the final state (the 3D model freezes on a frame; page reveals render in place).
+- **Do** give any decoration that moves for more than 5 seconds a visible Pause control (the 3D model, the testimonial marquee), and pause the marquee on hover and keyboard focus.
+- **Do** make every interactive target on marketing surfaces at least 44px (`min-h-[44px]`): the 87.5% root makes nominal Tailwind sizes smaller than they read.
+- **Do** keep the product UI on shadcn defaults at the 14px root; bring brand in through tokens and type, not drafting ornament.
+
+### Don't:
+- **Don't** use raw Tailwind palette colors or hex values in components.
+- **Don't** set small text in `text-primary` in the Green scheme (≈2.2:1 on paper).
+- **Don't** fill sections or large surfaces with Signal Green.
+- **Don't** set sentences, buttons or errors in monospace capitals.
+- **Don't** use frosted glass panels, gradient text, glow effects or animated shine borders; this set is paper and ink.
+- **Don't** put drafting ornament (rulers, hatching, keynotes, sheet numbers) inside dashboard or admin screens.
+- **Don't** render the site name as a heading; each page has exactly one `<h1>`.
