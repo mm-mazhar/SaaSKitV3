@@ -18,7 +18,19 @@ export default defineConfig({
     // and hook timeouts seen in recent runs (two copies of e.g.
     // disposable-email-blocking.test.ts hammering the same DB at once),
     // not database load or a logic bug in the tests themselves.
-    exclude: ['**/node_modules/**', '**/.kilo/**', '**/.git/**', '**/dist/**', '**/.next/**'],
+    // The same applies to other tool folders inside the repo: .agents/skills ships the installed
+    // agent skills' own test suites (600+ files that fail to load here), .claude can hold Claude
+    // Code worktrees, and .history holds VS Code local-history copies of test files.
+    exclude: [
+      '**/node_modules/**',
+      '**/.kilo/**',
+      '**/.agents/**',
+      '**/.claude/**',
+      '**/.history/**',
+      '**/.git/**',
+      '**/dist/**',
+      '**/.next/**',
+    ],
     setupFiles: ['tests/integration/env-setup.ts'],
     coverage: {
       provider: 'v8',
