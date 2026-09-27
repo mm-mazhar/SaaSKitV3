@@ -53,6 +53,9 @@ export type NavUserProps = {
   isSuperAdmin?: boolean
 }
 
+// Nothing to subscribe to: the snapshot only differs between server and client.
+const subscribeToNothing = () => () => {}
+
 export function NavUser({
   user,
   currentPlanId,
@@ -62,8 +65,8 @@ export function NavUser({
   isSuperAdmin,
 }: NavUserProps) {
   const { isMobile } = useSidebar()
-  const [mounted, setMounted] = React.useState(false)
-  React.useEffect(() => setMounted(true), [])
+  // false on the server and during hydration, true on the client after that.
+  const mounted = React.useSyncExternalStore(subscribeToNothing, () => true, () => false)
   
   const isPrivileged = role === 'OWNER' || role === 'ADMIN'
   const isSuperAdminUser = !!isSuperAdmin

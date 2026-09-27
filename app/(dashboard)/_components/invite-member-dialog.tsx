@@ -56,9 +56,14 @@ export function InviteMemberDialog({
   const { show } = useToast()
 
   // Keep the checkbox list in sync if the available workspaces change (e.g. after router.refresh()).
-  React.useEffect(() => {
+  // Adjusted during render rather than in an effect, and keyed on the ids so a new array
+  // with the same workspaces doesn't reset the inviter's choices.
+  const workspacesKey = workspaces.map((w) => w.id).join(',')
+  const [syncedWorkspacesKey, setSyncedWorkspacesKey] = React.useState(workspacesKey)
+  if (workspacesKey !== syncedWorkspacesKey) {
+    setSyncedWorkspacesKey(workspacesKey)
     setWorkspaceIds(workspaces.map((w) => w.id))
-  }, [workspaces])
+  }
 
   const { mutate, isPending, error } = useORPCMutation(() =>
     orpc.org.inviteMember.mutationOptions({
