@@ -105,7 +105,6 @@ export function PendingInvitesList({ invites }: { invites: InviteRow[] }) {
                   variant='ghost'
                   size='icon-sm'
                   aria-label='Copy link'
-                  className='focus:outline-none focus-visible:outline-none focus:ring-0 focus-visible:ring-0 focus-visible:ring-offset-0'
                   onClick={async () => {
                     try {
                       await navigator.clipboard.writeText(invite.link)
@@ -127,31 +126,29 @@ export function PendingInvitesList({ invites }: { invites: InviteRow[] }) {
             <Button
               variant='outline'
               size='sm'
-              className='focus:outline-none focus-visible:outline-none focus:ring-0 focus-visible:ring-0 focus-visible:ring-offset-0'
               disabled={isAnyLoading(invite.id) || invite.status !== 'PENDING'}
               onClick={() => revokeMutation.mutate({ inviteId: invite.id })}
             >
-              {isLoading(invite.id, 'revoke') ? 'Cancelling...' : 'Cancel Invite'}
+              {isLoading(invite.id, 'revoke') ? 'Cancelling…' : 'Cancel Invite'}
             </Button>
             {invite.status === 'REVOKED' && (
               <Button
                 variant='outline'
                 size='sm'
-                className='focus:outline-none focus-visible:outline-none focus:ring-0 focus-visible:ring-0 focus-visible:ring-offset-0 text-red-500 hover:text-red-600'
+                className='text-destructive hover:text-destructive'
                 disabled={isAnyLoading(invite.id)}
                 onClick={() => deleteMutation.mutate({ inviteId: invite.id })}
               >
-                {isLoading(invite.id, 'delete') ? 'Removing...' : 'Remove from list'}
+                {isLoading(invite.id, 'delete') ? 'Removing…' : 'Remove from list'}
               </Button>
             )}
             <Button
               variant='secondary'
               size='sm'
-              className='focus:outline-none focus-visible:outline-none focus:ring-0 focus-visible:ring-0 focus-visible:ring-offset-0'
               disabled={isAnyLoading(invite.id) || invite.status === 'ACCEPTED'}
               onClick={() => resendMutation.mutate({ inviteId: invite.id })}
             >
-              {isLoading(invite.id, 'resend') ? 'Re-Inviting...' : 'Re-Invite'}
+              {isLoading(invite.id, 'resend') ? 'Re-Inviting…' : 'Re-Invite'}
             </Button>
           </div>
         </div>

@@ -73,7 +73,7 @@ function AdminSidebarUser() {
       <SidebarMenuItem>
         <DropdownMenu modal={false} {...hoverMenu.menuProps}>
           <DropdownMenuTrigger asChild {...hoverMenu.triggerProps}>
-            <SidebarMenuButton size="lg" className="relative data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground focus-visible:ring-0 focus-visible:ring-offset-0">
+            <SidebarMenuButton size="lg" className="relative data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground">
               <Avatar className="h-8 w-8 rounded-lg">
                 <AvatarImage src={user.avatar} alt={user.name} />
                 <AvatarFallback className="rounded-lg">SA</AvatarFallback>
@@ -90,7 +90,7 @@ function AdminSidebarUser() {
           </DropdownMenuTrigger>
           <DropdownMenuContent
             {...hoverMenu.contentProps}
-            className={cn('w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg focus-visible:ring-0 focus-visible:ring-offset-0', HOVER_MENU_MOTION_CLASS)}
+            className={cn('w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg', HOVER_MENU_MOTION_CLASS)}
             side="right"
             align="end"
             sideOffset={4}
@@ -153,7 +153,7 @@ export const AdminSidebar = memo(() => {
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton size="lg" asChild className="focus-visible:ring-0 focus-visible:ring-offset-0">
+            <SidebarMenuButton size="lg" asChild>
               <Link href="/admin">
                 <div className="bg-primary text-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg">
                   <Shield className="h-5 w-5" />
@@ -176,7 +176,7 @@ export const AdminSidebar = memo(() => {
               <Collapsible defaultOpen className="group/collapsible">
                 <SidebarMenuItem>
                   <CollapsibleTrigger asChild>
-                    <SidebarMenuButton className="focus-visible:ring-0 focus-visible:ring-offset-0">
+                    <SidebarMenuButton>
                       <LayoutDashboard className="shrink-0" />
                       <span className="truncate">Dashboard</span>
                       <ChevronDown className="ml-auto shrink-0 transition-transform group-data-[state=open]/collapsible:rotate-180" />
@@ -186,7 +186,7 @@ export const AdminSidebar = memo(() => {
                     <SidebarMenu className="space-y-0.5">
                       {dashboardItems.map((item) => (
                         <SidebarMenuItem key={`${item.href}-${item.title}`}>
-                          <SidebarMenuButton asChild size="sm" className="focus-visible:ring-0 focus-visible:ring-offset-0 h-8 text-xs pl-8">
+                          <SidebarMenuButton asChild size="sm" className="h-8 text-xs pl-8">
                             <Link
                               href={item.href}
                               onClick={(e) => handleLinkClick(e, item.href)}
@@ -205,7 +205,7 @@ export const AdminSidebar = memo(() => {
               {/* Other Menu Items */}
               {mainMenuItems.map((item) => (
                 <SidebarMenuItem key={`${item.href}-${item.title}`}>
-                  <SidebarMenuButton asChild className="focus-visible:ring-0 focus-visible:ring-offset-0">
+                  <SidebarMenuButton asChild>
                     <Link
                       href={item.href}
                       onClick={(e) => handleLinkClick(e, item.href)}

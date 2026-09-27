@@ -251,7 +251,7 @@ Confident and plain: the shadcn button, not re-skinned.
 ### Navigation
 - **Marketing header:** fixed, transparent over the page, gaining a blurred paper background and hairline border after 50px of scroll (no animated border). Logo mark in `--primary` + site name; center links in muted text with 44px hit areas, darkening to the foreground on hover; primary CTA on the right; mobile menu behind a toggle that exposes `aria-expanded` / `aria-controls`.
 - **Footer:** the A-900 closing sheet (CTA), then a 12-column index: brand, link index, labelled social icon buttons.
-- **Product:** shadcn sidebar with workspace/team switchers; active item uses the sidebar accent tokens.
+- **Product:** shadcn sidebar with workspace/team switchers; active item uses the sidebar accent tokens. Collapsed to icons, it peeks open on hover at desktop widths with a mouse (≥1024px): it overlays the page with a shadow rather than reflowing it, stays open while one of its menus is open, and collapses when the pointer leaves. The toggle, the rail and Ctrl/⌘+B still pin it open or shut; tablets and phones use the toggle only.
 
 ### Sheet Header (signature)
 Section intro: IBM Plex Mono label (`A-103 · SPECIFICATION`) in the first 3 columns, a Display/Headline heading with one Accent word and an optional lede in the remaining 9, all under a hairline rule. Secondary pages use the page variant: sheet label, tick ruler, `<h1>`, lede over the paper grid.

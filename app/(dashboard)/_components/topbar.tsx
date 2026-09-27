@@ -156,7 +156,7 @@ export function TopBar({
                   <a
                     href='/dashboard/billing'
                     aria-label='Notifications'
-                    className={`inline-flex h-8 w-8 items-center justify-center rounded-md bg-primary text-primary-foreground font-medium text-sm border border-primary leading-none focus:outline-none focus-visible:outline-none focus:ring-0 focus-visible:ring-0${showNotification ? ' relative after:content-[""] after:absolute after:-top-0.5 after:-right-0.5 after:size-2 after:rounded-full after:bg-destructive' : ''}`}
+                    className={`inline-flex h-8 w-8 items-center justify-center rounded-md bg-primary text-primary-foreground font-medium text-sm border border-primary leading-none outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50${showNotification ? ' relative after:content-[""] after:absolute after:-top-0.5 after:-right-0.5 after:size-2 after:rounded-full after:bg-destructive' : ''}`}
                     data-tooltip-text={tooltipText}
                   >
                     <Bell className='size-4' />
