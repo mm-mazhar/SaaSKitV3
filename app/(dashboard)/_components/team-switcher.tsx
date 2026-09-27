@@ -2,7 +2,7 @@
 
 'use client'
 
-import { Building2, ChevronsUpDown, Loader2, Plus, Settings } from 'lucide-react'
+import { Building2, ChevronDown, ChevronRight, Loader2, Plus, Settings } from 'lucide-react'
 import Link from 'next/link'
 import * as React from 'react'
 
@@ -72,7 +72,11 @@ export function TeamSwitcher({
                 <span className='truncate font-medium'>{currentOrganization.name}</span>
                 <span className='truncate text-xs'>{currentOrganization.role}</span>
               </div>
-              <ChevronsUpDown className='ml-auto' />
+              {isMobile ? (
+                <ChevronDown aria-hidden='true' className='text-sidebar-foreground/60 group-hover/menu-item:text-sidebar-foreground in-data-[state=open]:text-sidebar-foreground ml-auto size-4 transition-colors' />
+              ) : (
+                <ChevronRight aria-hidden='true' className='text-sidebar-foreground/60 group-hover/menu-item:text-sidebar-foreground in-data-[state=open]:text-sidebar-foreground ml-auto size-4 transition-colors' />
+              )}
             </SidebarMenuButton>
           </DropdownMenuTrigger>
           <DropdownMenuContent

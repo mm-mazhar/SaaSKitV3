@@ -2,7 +2,7 @@
 
 'use client'
 
-import { ChevronsUpDown, Folder, Loader2, Plus } from 'lucide-react'
+import { ChevronDown, ChevronRight, Folder, Loader2, Plus } from 'lucide-react'
 import * as React from 'react'
 
 import { CreateWorkspaceDialog } from '@/app/(dashboard)/_components/create-workspace-dialog'
@@ -61,7 +61,11 @@ export function WorkspaceSwitcher({
                   {activeWorkspace ? 'Active Workspace' : 'No workspace selected'}
                 </span>
               </div>
-              <ChevronsUpDown className='ml-auto' />
+              {isMobile ? (
+                <ChevronDown aria-hidden='true' className='text-sidebar-foreground/60 group-hover/menu-item:text-sidebar-foreground in-data-[state=open]:text-sidebar-foreground ml-auto size-4 transition-colors' />
+              ) : (
+                <ChevronRight aria-hidden='true' className='text-sidebar-foreground/60 group-hover/menu-item:text-sidebar-foreground in-data-[state=open]:text-sidebar-foreground ml-auto size-4 transition-colors' />
+              )}
             </SidebarMenuButton>
           </DropdownMenuTrigger>
           <DropdownMenuContent

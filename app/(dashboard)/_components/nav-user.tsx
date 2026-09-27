@@ -5,7 +5,7 @@
 import {
   Bell,
   Building2,
-  ChevronsUpDown,
+  EllipsisVertical,
   CreditCard,
   Settings,
   Shield,
@@ -106,7 +106,7 @@ export function NavUser({
                 <span className='truncate font-medium'>{user.name}</span>
                 <span className='truncate text-xs'>{user.email}</span>
               </div>
-              <ChevronsUpDown className='ml-auto size-4' />
+              <EllipsisVertical aria-hidden='true' className='text-sidebar-foreground/60 group-hover/menu-item:text-sidebar-foreground in-data-[state=open]:text-sidebar-foreground ml-auto size-4 transition-colors' />
               {(() => {
                 const remaining = creditsUsed ?? 0
                 // Notification Logic:
