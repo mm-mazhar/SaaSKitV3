@@ -45,7 +45,6 @@ yarn-error.log*
 .env.development.local
 .env.test.local
 .env.production.local
-.env.example2
 
 # vercel
 .vercel
@@ -81,12 +80,6 @@ logs
 
 #################################################################
 
-#################################################################
-.*
-*.txt
-!.gitignore
-!.impeccable
-#################################################################
 # Test DB
 src/__test__/*
 jest.config.js
@@ -96,3 +89,12 @@ jest.config.js
 #################################################################
 # original file replace after launch with app/auth/callback/route.ts
 app/auth/callback/route copy.ts 
+
+#################################################################
+.*
+*.txt
+!.gitignore
+!.impeccable
+!.env.example
+#################################################################
+
