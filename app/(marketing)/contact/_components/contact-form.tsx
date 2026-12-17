@@ -36,7 +36,7 @@ const VISITOR_FACING_CODES = new Set(['FORBIDDEN', 'TOO_MANY_REQUESTS', 'SERVICE
 const GENERIC_ERROR = 'Your message could not be sent. Please try again or email us directly.'
 
 // Matches Input's height and adds the focus ring the native controls lack.
-const FIELD_CLASS = 'h-11 focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]'
+const FIELD_CLASS = 'h-11 min-h-[44px] focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]'
 const NATIVE_FIELD_CLASS = cn(
   'border-input dark:bg-input/30 w-full min-w-0 rounded-md border bg-transparent px-3 text-base shadow-xs transition-[color,box-shadow] outline-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm',
   'aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40',
@@ -139,7 +139,10 @@ export function ContactForm() {
     ) : null
 
   return (
+    // method='post' so a submit before hydration can't put the message and
+    // email into the URL, server logs, and browser history as a GET query.
     <form
+      method='post'
       noValidate
       aria-busy={isPending}
       onSubmit={handleSubmit}
