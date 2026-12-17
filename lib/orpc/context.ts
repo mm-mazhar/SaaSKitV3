@@ -4,6 +4,7 @@ import { cookies } from 'next/headers'
 import { getCachedUser } from '@/app/lib/supabase/server'
 import prisma from '@/app/lib/db'
 import { getActiveMembership, getFallbackMembership } from '@/lib/auth/guards'
+import { getClientIp } from '@/lib/request-ip'
 import type { User } from '@supabase/supabase-js'
 import type { OrganizationRole } from '@/lib/constants'
 
@@ -34,9 +35,7 @@ export interface ORPCContext {
 export interface ORPCRequestInfo {
   origin: string | null
   host: string
-  // On Vercel the platform overwrites x-forwarded-for, so its first entry is
-  // the real client IP. Anywhere else the header is client-controlled, so all
-  // local traffic shares one 'local' bucket instead of trusting it.
+  // See getClientIp: the real client IP on Vercel, otherwise 'local'.
   ip: string
 }
 
@@ -172,9 +171,6 @@ function getRequestInfo(req: Request): ORPCRequestInfo {
   return {
     origin: req.headers.get('origin'),
     host: req.headers.get('host') ?? '',
-    ip:
-      process.env.VERCEL === '1'
-        ? req.headers.get('x-forwarded-for')?.split(',')[0].trim() || 'unknown'
-        : 'local',
+    ip: getClientIp(req.headers),
   }
 }
