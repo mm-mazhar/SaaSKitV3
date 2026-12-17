@@ -22,6 +22,22 @@ export interface ORPCContext {
   // MEMBER can't reach a billing procedure at all -- so it's always false
   // for both rather than left undefined.
   canManageBilling: boolean
+  // Request metadata for public procedures that need it (the contact form's
+  // same-origin check and per-IP rate limit). Optional so server-side callers
+  // and test contexts that have no Request keep compiling.
+  request?: ORPCRequestInfo
+}
+
+/**
+ * Origin, host, and client IP of the incoming HTTP request.
+ */
+export interface ORPCRequestInfo {
+  origin: string | null
+  host: string
+  // On Vercel the platform overwrites x-forwarded-for, so its first entry is
+  // the real client IP. Anywhere else the header is client-controlled, so all
+  // local traffic shares one 'local' bucket instead of trusting it.
+  ip: string
 }
 
 /**
@@ -114,7 +130,7 @@ export async function createContextWithDeps(deps: ContextDependencies): Promise<
  * @returns Promise<ORPCContext> - The context object for procedure execution
  */
  
-export async function createContext(_req?: Request): Promise<ORPCContext> {
+export async function createContext(req?: Request): Promise<ORPCContext> {
   const deps: ContextDependencies = {
     // Shares the request-deduplicated getCachedUser() lookup (see
     // app/lib/supabase/server.ts) rather than calling createClient() +
@@ -145,5 +161,20 @@ export async function createContext(_req?: Request): Promise<ORPCContext> {
     db: prisma,
   }
 
-  return createContextWithDeps(deps)
+  const context = await createContextWithDeps(deps)
+  if (req) {
+    context.request = getRequestInfo(req)
+  }
+  return context
+}
+
+function getRequestInfo(req: Request): ORPCRequestInfo {
+  return {
+    origin: req.headers.get('origin'),
+    host: req.headers.get('host') ?? '',
+    ip:
+      process.env.VERCEL === '1'
+        ? req.headers.get('x-forwarded-for')?.split(',')[0].trim() || 'unknown'
+        : 'local',
+  }
 }
