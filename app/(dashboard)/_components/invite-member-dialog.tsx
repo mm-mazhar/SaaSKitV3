@@ -67,6 +67,9 @@ export function InviteMemberDialog({
 
   const { mutate, isPending, error } = useORPCMutation(() =>
     orpc.org.inviteMember.mutationOptions({
+      // A rejected invite (rate limit, duplicate, plan limit) can't succeed on
+      // an automatic retry, and the retry would spend the next invite slot.
+      retry: false,
       onSuccess: () => {
         show({ title: 'Invite sent', description: `Invitation sent to ${email}`, variant: 'success' })
         setOpen(false)

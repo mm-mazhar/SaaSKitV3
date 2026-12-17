@@ -13,11 +13,8 @@ import { captureServer, flushAnalyticsAfterResponse } from '@/lib/analytics/post
 import { sendInviteEmail, sendCancellationEmail } from '@/app/lib/email'
 import { isDisposableEmail } from '@/lib/email-validator'
 import { getFallbackMembership } from '@/lib/auth/guards'
+import { consumeRateLimit, getRateLimitSecret, refundRateLimit } from '@/lib/rate-limit'
 import { cookies } from 'next/headers'
-
-// Rate limiting state (in-memory for simplicity - in production use Redis)
-const inviteRateLimits = new Map<string, number>()
-const RATE_LIMIT_MS = 60 * 1000 // 1 minute
 
 /**
  * Organization name validation schema
@@ -379,15 +376,20 @@ export const organizationRouter = {
         })
       }
       
-      // Rate limit check
-      const rateLimitKey = `${context.orgId}:${context.user.id}`
-      const lastInviteTime = inviteRateLimits.get(rateLimitKey)
-      
-      if (lastInviteTime && Date.now() - lastInviteTime < RATE_LIMIT_MS) {
-        const remainingSeconds = Math.ceil((RATE_LIMIT_MS - (Date.now() - lastInviteTime)) / 1000)
-        console.log(`⏱️ Rate limit hit for ${context.user.email}: ${remainingSeconds}s remaining`)
-        throw new ORPCError('PRECONDITION_FAILED', { 
-          message: `Please wait ${remainingSeconds} seconds before sending another invite.` 
+      // One invite per inviter per organization per minute, held in Postgres so
+      // it applies across serverless instances. Fails closed: invites send
+      // email on our behalf, so no limiter means no invites.
+      const rateLimitSecret = getRateLimitSecret()
+      if (!rateLimitSecret) {
+        console.error('[inviteMember] RATE_LIMIT_SECRET (or CONTACT_RATE_LIMIT_SECRET / CRON_SECRET) is not set')
+        throw new ORPCError('INTERNAL_SERVER_ERROR', { message: 'Invitations are temporarily unavailable.' })
+      }
+      const rateLimitRule = { key: `invite:${context.orgId}:${context.user.id}`, max: 1, windowMs: 60_000 }
+      const rateLimit = await consumeRateLimit(context.db, rateLimitRule, rateLimitSecret)
+      if (!rateLimit.allowed) {
+        console.log(`⏱️ Rate limit hit for ${context.user.email}: ${rateLimit.retryAfterSeconds}s remaining`)
+        throw new ORPCError('PRECONDITION_FAILED', {
+          message: `Please wait ${rateLimit.retryAfterSeconds} seconds before sending another invite.`,
         })
       }
 
@@ -444,9 +446,6 @@ export const organizationRouter = {
         })
         await flushAnalyticsAfterResponse()
 
-        // Update rate limit
-        inviteRateLimits.set(rateLimitKey, Date.now())
-
         console.log('🎉 Returning invite response')
         return {
           invite,
@@ -454,6 +453,9 @@ export const organizationRouter = {
         }
       } catch (error) {
         console.error('❌ Error in inviteMember handler:', error)
+        // The invite was not created, so don't make the inviter wait a minute
+        // to correct it (e.g. "already a member").
+        await refundRateLimit(context.db, rateLimitRule, rateLimitSecret).catch(() => {})
         if (error instanceof Error && error.message.includes('Limit reached')) {
           throw new ORPCError('PRECONDITION_FAILED', { message: error.message })
         }
