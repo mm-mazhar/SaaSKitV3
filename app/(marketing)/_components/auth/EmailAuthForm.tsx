@@ -9,16 +9,23 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { ensurePostHogInitialized } from '@/app/providers'
 import { ANALYTICS_EVENTS } from '@/lib/analytics/events'
+import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile'
 import Link from 'next/link'
 import posthog from 'posthog-js'
 import { useSearchParams } from 'next/navigation'
-import { useId, useState, type FormEvent } from 'react'
+import { useId, useRef, useState, type FormEvent } from 'react'
+
+// Public Cloudflare Turnstile site key. Unset disables the widget, and sign-in
+// works as before (Supabase must then have CAPTCHA protection turned off).
+const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY
 
 export function EmailAuthForm({ next }: { next?: string }) {
   const [email, setEmail] = useState('')
   const [loading, setLoading] = useState(false)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const [infoMsg, setInfoMsg] = useState<string | null>(null)
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null)
+  const turnstileRef = useRef<TurnstileInstance | undefined>(undefined)
   const supabase = createClient()
   const searchParams = useSearchParams()
   const nextParam = next ?? searchParams.get('next') ?? '/dashboard'
@@ -27,6 +34,7 @@ export function EmailAuthForm({ next }: { next?: string }) {
 
   const handleMagicLink = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    if (TURNSTILE_SITE_KEY && !captchaToken) return
     setErrorMsg(null)
     setInfoMsg(null)
     setLoading(true)
@@ -48,13 +56,25 @@ export function EmailAuthForm({ next }: { next?: string }) {
 
     const targetEmail = email.trim()
 
-    const { error } = await supabase.auth.signInWithOtp({
-      email: targetEmail,
-      options: {
-        shouldCreateUser: true,
-        emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextParam)}`,
-      },
-    })
+    let result: Awaited<ReturnType<typeof supabase.auth.signInWithOtp>>
+    try {
+      result = await supabase.auth.signInWithOtp({
+        email: targetEmail,
+        options: {
+          captchaToken: captchaToken ?? undefined,
+          shouldCreateUser: true,
+          emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextParam)}`,
+        },
+      })
+    } finally {
+      // Turnstile tokens are single-use: Supabase has spent this one whether
+      // or not the request succeeded, so get a fresh one for the next attempt.
+      if (TURNSTILE_SITE_KEY) {
+        turnstileRef.current?.reset()
+        setCaptchaToken(null)
+      }
+    }
+    const { error } = result
     if (error) {
       setErrorMsg(error.message)
     } else {
@@ -73,7 +93,8 @@ export function EmailAuthForm({ next }: { next?: string }) {
 
   return (
     // A real form, so Enter submits and the field is announced within it.
-    <form onSubmit={handleMagicLink} noValidate className='space-y-4'>
+    // method='post' so a submit before hydration can't put the email in the URL.
+    <form method='post' onSubmit={handleMagicLink} noValidate className='space-y-4'>
       <div className='space-y-2 text-left'>
         <Label htmlFor={fieldId}>Email address</Label>
         <Input
@@ -91,7 +112,21 @@ export function EmailAuthForm({ next }: { next?: string }) {
           className='min-h-[44px] focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]'
         />
       </div>
-      <Button type='submit' className='min-h-[44px] w-full' disabled={loading || !email}>
+      {TURNSTILE_SITE_KEY ? (
+        <Turnstile
+          ref={turnstileRef}
+          siteKey={TURNSTILE_SITE_KEY}
+          onSuccess={setCaptchaToken}
+          onExpire={() => setCaptchaToken(null)}
+          onError={() => setCaptchaToken(null)}
+          options={{ theme: 'auto', size: 'flexible' }}
+        />
+      ) : null}
+      <Button
+        type='submit'
+        className='min-h-[44px] w-full'
+        disabled={loading || !email || (Boolean(TURNSTILE_SITE_KEY) && !captchaToken)}
+      >
         {loading ? 'Sending…' : 'Send Magic Link'}
       </Button>
 
