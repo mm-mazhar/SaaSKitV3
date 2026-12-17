@@ -28,7 +28,7 @@ export function InviteClient({ token }: { token: string }) {
         <div className='w-full max-w-md p-8 border rounded-lg text-center space-y-4'>
           <h1 className='text-xl font-bold text-destructive'>Error</h1>
           <p>{error}</p>
-          <a href='/dashboard' className='text-primary hover:underline'>
+          <a href='/dashboard' className='text-foreground underline decoration-primary/40 underline-offset-4 hover:decoration-primary'>
             Go to Dashboard
           </a>
         </div>

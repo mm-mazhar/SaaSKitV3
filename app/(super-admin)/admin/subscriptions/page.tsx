@@ -85,7 +85,7 @@ export default async function SubscriptionsPage(props: {
                       <Badge
                         className={`w-[90px] justify-center text-xs font-semibold capitalize border ${
                           sub.status === 'active'
-                            ? 'bg-primary/10 text-primary border-primary/20'
+                            ? 'bg-primary/10 text-foreground border-primary/20'
                             : 'bg-muted text-muted-foreground border-border'
                         }`}
                       >

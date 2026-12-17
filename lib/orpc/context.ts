@@ -4,6 +4,7 @@ import { cookies } from 'next/headers'
 import { getCachedUser } from '@/app/lib/supabase/server'
 import prisma from '@/app/lib/db'
 import { getActiveMembership, getFallbackMembership } from '@/lib/auth/guards'
+import { getClientIp } from '@/lib/request-ip'
 import type { User } from '@supabase/supabase-js'
 import type { OrganizationRole } from '@/lib/constants'
 
@@ -22,6 +23,20 @@ export interface ORPCContext {
   // MEMBER can't reach a billing procedure at all -- so it's always false
   // for both rather than left undefined.
   canManageBilling: boolean
+  // Request metadata for public procedures that need it (the contact form's
+  // same-origin check and per-IP rate limit). Optional so server-side callers
+  // and test contexts that have no Request keep compiling.
+  request?: ORPCRequestInfo
+}
+
+/**
+ * Origin, host, and client IP of the incoming HTTP request.
+ */
+export interface ORPCRequestInfo {
+  origin: string | null
+  host: string
+  // See getClientIp: the real client IP on Vercel, otherwise 'local'.
+  ip: string
 }
 
 /**
@@ -114,7 +129,7 @@ export async function createContextWithDeps(deps: ContextDependencies): Promise<
  * @returns Promise<ORPCContext> - The context object for procedure execution
  */
  
-export async function createContext(_req?: Request): Promise<ORPCContext> {
+export async function createContext(req?: Request): Promise<ORPCContext> {
   const deps: ContextDependencies = {
     // Shares the request-deduplicated getCachedUser() lookup (see
     // app/lib/supabase/server.ts) rather than calling createClient() +
@@ -145,5 +160,17 @@ export async function createContext(_req?: Request): Promise<ORPCContext> {
     db: prisma,
   }
 
-  return createContextWithDeps(deps)
+  const context = await createContextWithDeps(deps)
+  if (req) {
+    context.request = getRequestInfo(req)
+  }
+  return context
+}
+
+function getRequestInfo(req: Request): ORPCRequestInfo {
+  return {
+    origin: req.headers.get('origin'),
+    host: req.headers.get('host') ?? '',
+    ip: getClientIp(req.headers),
+  }
 }

@@ -2,9 +2,8 @@
 
 'use client'
 
-// import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, motion, MotionConfig } from 'motion/react'
 import { MinusIcon, PlusIcon } from 'lucide-react'
 import { useState } from 'react'
 
@@ -111,6 +110,18 @@ const categories = [
   { id: 'security', label: 'Security' },
 ]
 
+const CATEGORY_LABEL: Record<FaqItem['category'], string> = {
+  general: 'General',
+  teams: 'Teams & Access',
+  billing: 'Billing',
+  security: 'Security',
+}
+
+/**
+ * FAQs as an architect's RFI log (Request for Information): numbered entries with a
+ * category, a question and a response. Standard accordion pattern: the heading wraps
+ * the button, which exposes aria-expanded / aria-controls.
+ */
 export function FaqList() {
   const [activeCategory, setActiveCategory] = useState<string>('all')
   const [expandedId, setExpandedId] = useState<string | null>(null)
@@ -125,77 +136,101 @@ export function FaqList() {
   }
 
   return (
-    <>
-      {/* Category Tabs */}
-      <div className='flex flex-col items-center space-y-8 px-4'>
-        <div className='mt-8 flex flex-wrap justify-center gap-2'>
-          {categories.map((category) => (
-            <button
-              key={category.id}
-              onClick={() => setActiveCategory(category.id)}
-              className={cn(
-                'rounded-full px-4 py-2 text-sm font-medium transition-all',
-                activeCategory === category.id
-                  ? 'bg-primary text-primary-foreground'
-                  : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
-              )}
-            >
-              {category.label}
-            </button>
-          ))}
+    <MotionConfig reducedMotion='user'>
+      <div className='flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between'>
+        <span className='font-annotation text-muted-foreground text-[11px] tracking-[0.18em] uppercase'>
+          Filter by discipline
+        </span>
+        <div className='flex flex-wrap gap-2'>
+          {categories.map((category) => {
+            const isActive = activeCategory === category.id
+            return (
+              <button
+                key={category.id}
+                type='button'
+                aria-pressed={isActive}
+                onClick={() => setActiveCategory(category.id)}
+                className={cn(
+                  'font-annotation min-h-[44px] rounded-sm border px-3 text-[11px] tracking-[0.14em] uppercase transition-colors',
+                  isActive
+                    ? 'bg-foreground text-background border-foreground'
+                    : 'text-muted-foreground hover:text-foreground hover:border-foreground/40'
+                )}
+              >
+                {category.label}
+              </button>
+            )
+          })}
         </div>
       </div>
 
-      <div className='grid grid-cols-1 gap-6 mt-8 sm:grid-cols-2'>
+      <ol className='mt-8 border-b'>
         <AnimatePresence initial={false}>
-          {filteredFaqs.map((faq, index) => (
-            <motion.div
-              key={faq.id}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
-              transition={{ duration: 0.3, delay: index * 0.05 }}
-              className={cn(
-                'border-border h-fit overflow-hidden rounded-xl border',
-                expandedId === faq.id ? 'shadow-3xl bg-card/50' : 'bg-card/50'
-              )}
-              style={{ minHeight: '112px' }}
-            >
-              <button
-                onClick={() => toggleExpand(faq.id)}
-                className='flex w-full items-center justify-between p-6 text-left min-h-[112px]'
+          {filteredFaqs.map((faq) => {
+            const isOpen = expandedId === faq.id
+            const panelId = `rfi-panel-${faq.id}`
+            const buttonId = `rfi-button-${faq.id}`
+            const number = `RFI-${faq.id.padStart(3, '0')}`
+            return (
+              <motion.li
+                key={faq.id}
+                layout='position'
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.2 }}
+                className={cn('border-t transition-colors', isOpen && 'bg-muted/40')}
               >
-                <h3 className='text-foreground text-lg font-medium'>
-                  {faq.question}
-                </h3>
-                <div className='ml-4 flex-shrink-0'>
-                  {expandedId === faq.id ? (
-                    <MinusIcon className='text-primary h-5 w-5' />
-                  ) : (
-                    <PlusIcon className='text-primary h-5 w-5' />
-                  )}
-                </div>
-              </button>
-
-              <AnimatePresence initial={false}>
-                {expandedId === faq.id && (
-                  <motion.div
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: 'auto', opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.3 }}
-                    className='overflow-hidden'
+                <h2>
+                  <button
+                    id={buttonId}
+                    type='button'
+                    aria-expanded={isOpen}
+                    aria-controls={panelId}
+                    onClick={() => toggleExpand(faq.id)}
+                    className='group grid w-full grid-cols-[auto_1fr_auto] items-start gap-x-4 gap-y-1 px-2 py-6 text-left md:grid-cols-[7rem_9rem_1fr_auto] md:px-4'
                   >
-                    <div className='border-border border-t px-6 pt-2 pb-6'>
-                      <p className='text-muted-foreground'>{faq.answer}</p>
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </motion.div>
-          ))}
+                    <span className='font-annotation text-muted-foreground group-hover:text-foreground pt-1 text-xs transition-colors'>
+                      {number}
+                    </span>
+                    <span className='font-annotation text-muted-foreground hidden pt-1 text-[11px] tracking-[0.14em] uppercase md:block'>
+                      {CATEGORY_LABEL[faq.category]}
+                    </span>
+                    <span className='text-foreground text-lg font-medium tracking-tight'>{faq.question}</span>
+                    {isOpen ? (
+                      <MinusIcon aria-hidden='true' className='text-foreground mt-1 size-5 stroke-[1.5]' />
+                    ) : (
+                      <PlusIcon aria-hidden='true' className='text-muted-foreground group-hover:text-foreground mt-1 size-5 stroke-[1.5]' />
+                    )}
+                  </button>
+                </h2>
+
+                <AnimatePresence initial={false}>
+                  {isOpen && (
+                    <motion.div
+                      id={panelId}
+                      role='region'
+                      aria-labelledby={buttonId}
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.25 }}
+                      className='overflow-hidden'
+                    >
+                      <div className='grid gap-2 px-2 pb-7 md:grid-cols-[7rem_9rem_1fr_auto] md:gap-x-4 md:px-4'>
+                        <span className='font-annotation text-foreground text-[11px] tracking-[0.14em] uppercase md:col-start-2'>
+                          Response
+                        </span>
+                        <p className='text-muted-foreground max-w-2xl leading-relaxed'>{faq.answer}</p>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </motion.li>
+            )
+          })}
         </AnimatePresence>
-      </div>
-    </>
+      </ol>
+    </MotionConfig>
   )
 }

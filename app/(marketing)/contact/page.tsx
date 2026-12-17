@@ -1,125 +1,124 @@
 // app/(marketing)/contact/page.tsx
 
-"use client"
+import { ContactForm } from '@/app/(marketing)/contact/_components/contact-form'
+import { CopyField } from '@/app/(marketing)/_components/copy-field'
+import {
+  Accent,
+  Annotation,
+  DRAFTING_CONTAINER,
+  DraftingPageHeader,
+  SheetHeader,
+} from '@/app/(marketing)/_components/drafting/drafting'
+import { formatCompanyAddress, getCompanyDetails } from '@/lib/company'
+import { APP_OFFICE_ADDRESS, APP_PHONE_1, APP_PHONE_2 } from '@/lib/constants'
+import { CONTACT_TOPICS } from '@/lib/orpc/schemas/contact'
+import { cn } from '@/lib/utils'
+import { Mail, MapPin, Phone, type LucideIcon } from 'lucide-react'
+import * as React from 'react'
 
-import {
-  MARKETING_ALIGNED_CONTAINER_WIDTH,
-  MARKETING_ALIGNED_CONTENT_WIDTH,
-  MARKETING_CONTENT_SECTION_BOTTOM_SPACING,
-  MARKETING_CONTENT_SECTION_TOP_SPACING,
-  PageSection,
-} from '@/components/page-section'
-import { useToast } from '@/components/ToastProvider'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { ShineBorder } from '@/components/ui/shine-border'
-import {
-  APP_EMAIL,
-  APP_OFFICE_ADDRESS,
-  APP_PHONE_1,
-  APP_PHONE_2,
-  NEXT_PUBLIC_SITE_NAME,
-} from '@/lib/constants'
-import { Copy, Mail, MapPin, Phone } from 'lucide-react'
+function Channel({
+  index,
+  icon: Icon,
+  title,
+  note,
+  children,
+}: {
+  index: string
+  icon: LucideIcon
+  title: string
+  note: string
+  children: React.ReactNode
+}) {
+  return (
+    <div className='flex flex-col gap-5 border-r border-b p-6 md:p-8'>
+      <div className='flex items-center justify-between'>
+        <Annotation>Channel {index}</Annotation>
+        <Icon aria-hidden='true' className='text-primary size-5 stroke-[1.5]' />
+      </div>
+      <h2 className='text-2xl font-semibold tracking-tight'>{title}</h2>
+      <div className='flex flex-col gap-2'>{children}</div>
+      <p className='text-muted-foreground mt-auto text-sm'>{note}</p>
+    </div>
+  )
+}
 
 export default function ContactPage() {
-  const { show } = useToast()
+  const company = getCompanyDetails()
+  const addressLines = formatCompanyAddress(company)
+  // A fresh clone sets no address env vars; keep showing the template's
+  // placeholder office and phones until the deployment provides its own.
+  const usePlaceholderContact = addressLines.length === 0
+  const phones = company.phone ? [company.phone] : usePlaceholderContact ? [APP_PHONE_1, APP_PHONE_2] : []
 
-  const copy = async (text: string) => {
-    try {
-      await navigator.clipboard.writeText(text)
-      show({ title: 'Copied', description: text, variant: 'success', duration: 1500 })
-    } catch {}
-  }
+  const inboxes = [
+    { label: CONTACT_TOPICS.general, email: company.contactEmail },
+    { label: CONTACT_TOPICS.privacy, email: company.privacyEmail },
+    { label: CONTACT_TOPICS.terms, email: company.termsEmail },
+  ]
 
   return (
-    <PageSection
-      className={`${MARKETING_CONTENT_SECTION_TOP_SPACING} ${MARKETING_CONTENT_SECTION_BOTTOM_SPACING}`}
-      containerClassName={MARKETING_ALIGNED_CONTAINER_WIDTH}
-    >
-      <div className='flex flex-col items-center space-y-6 px-4'>
-        <Badge
-                  variant="outline"
-                  className="border-primary mb-4 px-3 py-1 text-xs font-medium tracking-wider uppercase"
-                >
-                  Contact
-                </Badge>
-        <div className='flex flex-col items-center space-y-2'>
-          <h1 className='mt-3 text-3xl font-bold'>Contact Us</h1>
-          <p className='mt-4 text-muted-foreground'>
-            Contact the support team at {NEXT_PUBLIC_SITE_NAME}.
-          </p>
+    <>
+      <DraftingPageHeader
+        sheet='A-401'
+        label='Site office'
+        title={
+          <>
+            Talk to the <Accent>team</Accent>.
+          </>
+        }
+        description={`Send ${company.tradingName} a message with the form below, or write to the inbox that matches your request.`}
+      />
+
+      <section className={cn(DRAFTING_CONTAINER, 'pb-24')}>
+        <div className={cn('grid border-t border-l', phones.length > 0 ? 'md:grid-cols-3' : 'md:grid-cols-2')}>
+          <Channel index='01' icon={Mail} title='Email' note='We respond to all emails within 24 hours.'>
+            {inboxes.map((inbox) => (
+              <div key={inbox.label} className='flex flex-col gap-1.5'>
+                <Annotation>{inbox.label}</Annotation>
+                <CopyField value={inbox.email} copyLabel={`Copy ${inbox.label.toLowerCase()} email address`} />
+              </div>
+            ))}
+          </Channel>
+
+          <Channel index='02' icon={MapPin} title='Office' note='Our registered business address.'>
+            <address className='bg-background font-annotation rounded-sm border px-3 py-2 text-sm leading-relaxed whitespace-pre-line not-italic'>
+              <span className='text-foreground font-medium'>{company.legalName}</span>
+              {'\n'}
+              {usePlaceholderContact ? APP_OFFICE_ADDRESS : addressLines.join('\n')}
+            </address>
+          </Channel>
+
+          {phones.length > 0 ? (
+            <Channel index='03' icon={Phone} title='Phone' note='We’re available Mon–Fri, 9am–5pm.'>
+              {phones.map((phone, i) => (
+                <CopyField
+                  key={`${phone}-${i}`}
+                  value={phone}
+                  copyLabel={i === 0 ? 'Copy phone number' : 'Copy alternate phone number'}
+                />
+              ))}
+            </Channel>
+          ) : null}
         </div>
+      </section>
 
-        <div
-          className={`relative w-full overflow-hidden rounded-2xl border p-4 shadow-sm ring-1 ring-border md:p-6 ${MARKETING_ALIGNED_CONTENT_WIDTH}`}
-        >
-          <ShineBorder borderWidth={1} duration={20} shineColor={['var(--primary)']} />
-          <div className='grid grid-cols-1 gap-6 md:grid-cols-3'>
-            <div className='space-y-8'>
-              <div className='flex items-center gap-2 text-sm font-medium'>
-                <Mail className='size-4' />
-                <span>Email</span>
-              </div>
-              <div className='flex items-center justify-between rounded-md border bg-muted/20 px-3 py-2'>
-                <span className='text-sm'>{APP_EMAIL}</span>
-                <Button
-                  variant='ghost'
-                  size='icon-sm'
-                  onClick={() => copy(APP_EMAIL)}
-                  aria-label="Copy email address"
-                >
-                  <Copy className='size-4' />
-                </Button>
-              </div>
-              <p className='text-xs text-muted-foreground'>We respond to all emails within 24 hours.</p>
-            </div>
-
-            <div className='space-y-8'>
-              <div className='flex items-center gap-2 text-sm font-medium'>
-                <MapPin className='size-4' />
-                <span>Office</span>
-              </div>
-              <div className='rounded-md border bg-muted/20 px-3 py-2 text-sm whitespace-pre-line'>
-                {APP_OFFICE_ADDRESS}
-              </div>
-              <p className='text-xs text-muted-foreground'>Drop by our office for a chat.</p>
-            </div>
-
-            <div className='space-y-8'>
-              <div className='flex items-center gap-2 text-sm font-medium'>
-                <Phone className='size-4' />
-                <span>Phone</span>
-              </div>
-              <div className='space-y-8'>
-                <div className='flex items-center justify-between rounded-md border bg-muted/20 px-3 py-2'>
-                  <span className='text-sm'>{APP_PHONE_1}</span>
-                  <Button
-                    variant='ghost'
-                    size='icon-sm'
-                    onClick={() => copy(APP_PHONE_1)}
-                    aria-label="Copy phone number"
-                  >
-                    <Copy className='size-4' />
-                  </Button>
-                </div>
-                <div className='flex items-center justify-between rounded-md border bg-muted/20 px-3 py-2'>
-                  <span className='text-sm'>{APP_PHONE_2}</span>
-                  <Button
-                    variant='ghost'
-                    size='icon-sm'
-                    onClick={() => copy(APP_PHONE_2)}
-                    aria-label="Copy alternate phone number"
-                  >
-                    <Copy className='size-4' />
-                  </Button>
-                </div>
-              </div>
-              <p className='text-xs text-muted-foreground'>We’re available Mon–Fri, 9am–5pm.</p>
-            </div>
+      <section className={cn(DRAFTING_CONTAINER, 'pb-24')}>
+        <SheetHeader
+          sheet='A-402'
+          label='Message'
+          title={
+            <>
+              Send us a <Accent>message</Accent>.
+            </>
+          }
+          description='Pick a topic so your message reaches the right inbox. We reply to the email address you enter.'
+        />
+        <div className='mt-10 md:grid md:grid-cols-12 md:gap-6'>
+          <div className='md:col-span-9 md:col-start-4'>
+            <ContactForm />
           </div>
         </div>
-      </div>
-    </PageSection>
+      </section>
+    </>
   )
 }

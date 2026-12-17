@@ -5,7 +5,7 @@
 import {
   Bell,
   Building2,
-  ChevronsUpDown,
+  EllipsisVertical,
   CreditCard,
   Settings,
   Shield,
@@ -36,6 +36,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { CREDIT_REMINDER_THRESHOLD, PLAN_IDS, PRICING_PLANS, PURCHASABLE_PLANS, type PlanId } from '@/lib/constants'
 import Link from 'next/link'
 import * as React from 'react'
+import { cn } from '@/lib/utils'
+import { HOVER_MENU_MOTION_CLASS, useHoverMenu } from '@/app/(dashboard)/_components/use-hover-menu'
 
 export type NavUserUser = {
   name: string
@@ -53,6 +55,9 @@ export type NavUserProps = {
   isSuperAdmin?: boolean
 }
 
+// Nothing to subscribe to: the snapshot only differs between server and client.
+const subscribeToNothing = () => () => {}
+
 export function NavUser({
   user,
   currentPlanId,
@@ -62,8 +67,9 @@ export function NavUser({
   isSuperAdmin,
 }: NavUserProps) {
   const { isMobile } = useSidebar()
-  const [mounted, setMounted] = React.useState(false)
-  React.useEffect(() => setMounted(true), [])
+  const hoverMenu = useHoverMenu()
+  // false on the server and during hydration, true on the client after that.
+  const mounted = React.useSyncExternalStore(subscribeToNothing, () => true, () => false)
   
   const isPrivileged = role === 'OWNER' || role === 'ADMIN'
   const isSuperAdminUser = !!isSuperAdmin
@@ -89,11 +95,11 @@ export function NavUser({
   return (
     <SidebarMenu>
       <SidebarMenuItem>
-        <DropdownMenu modal={false}>
-          <DropdownMenuTrigger asChild>
+        <DropdownMenu modal={false} {...hoverMenu.menuProps}>
+          <DropdownMenuTrigger asChild {...hoverMenu.triggerProps}>
             <SidebarMenuButton
               size='lg'
-              className='relative data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground focus:outline-none focus-visible:outline-none focus:ring-0 focus-visible:ring-0'
+              className='relative data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground'
             >
               <Avatar className='h-8 w-8 rounded-lg'>
                 <AvatarImage src={user.avatar} alt={user.name} />
@@ -103,7 +109,7 @@ export function NavUser({
                 <span className='truncate font-medium'>{user.name}</span>
                 <span className='truncate text-xs'>{user.email}</span>
               </div>
-              <ChevronsUpDown className='ml-auto size-4' />
+              <EllipsisVertical aria-hidden='true' className='text-sidebar-foreground/60 group-hover/menu-item:text-sidebar-foreground in-data-[state=open]:text-sidebar-foreground ml-auto size-4 transition-colors' />
               {(() => {
                 const remaining = creditsUsed ?? 0
                 // Notification Logic:
@@ -125,7 +131,8 @@ export function NavUser({
             </SidebarMenuButton>
           </DropdownMenuTrigger>
           <DropdownMenuContent
-            className='w-[--radix-dropdown-menu-trigger-width] min-w-56 rounded-lg'
+            {...hoverMenu.contentProps}
+            className={cn('w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg', HOVER_MENU_MOTION_CLASS)}
             side={isMobile ? 'bottom' : 'right'}
             align='end'
             sideOffset={4}
@@ -167,11 +174,11 @@ export function NavUser({
                     const isTopPlan = currentIndex >= 0 && currentIndex === planOrder.length - 1
 
                     return isTopPlan ? (
-                      <span className="text-primary font-semibold">{currentTitle}</span>
+                      <span className="text-foreground font-semibold">{currentTitle}</span>
                     ) : (
                       <>
-                        <span className="text-primary font-semibold">{currentTitle},</span>Upgrade to{' '}
-                        <span className="text-primary font-semibold">{titleFor(nextPlanId)}</span>
+                        <span className="text-foreground font-semibold">{currentTitle},</span>Upgrade to{' '}
+                        <span className="text-foreground font-semibold">{titleFor(nextPlanId)}</span>
                       </>
                     )
                   })()}

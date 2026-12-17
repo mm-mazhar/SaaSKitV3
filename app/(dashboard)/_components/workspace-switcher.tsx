@@ -2,8 +2,10 @@
 
 'use client'
 
-import { ChevronsUpDown, Folder, Loader2, Plus } from 'lucide-react'
+import { ChevronDown, ChevronRight, Folder, Loader2, Plus } from 'lucide-react'
 import * as React from 'react'
+import { cn } from '@/lib/utils'
+import { HOVER_MENU_MOTION_CLASS, useHoverMenu } from '@/app/(dashboard)/_components/use-hover-menu'
 
 import { CreateWorkspaceDialog } from '@/app/(dashboard)/_components/create-workspace-dialog'
 import {
@@ -36,6 +38,7 @@ export function WorkspaceSwitcher({
   orgId: string
 }) {
   const { isMobile } = useSidebar()
+  const hoverMenu = useHoverMenu()
   const [open, setOpen] = React.useState(false)
   const [isPending, startTransition] = React.useTransition()
 
@@ -44,8 +47,8 @@ export function WorkspaceSwitcher({
   return (
     <SidebarMenu>
       <SidebarMenuItem>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
+        <DropdownMenu {...hoverMenu.menuProps}>
+          <DropdownMenuTrigger asChild {...hoverMenu.triggerProps}>
             <SidebarMenuButton
               size='lg'
               className='data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground'
@@ -61,11 +64,16 @@ export function WorkspaceSwitcher({
                   {activeWorkspace ? 'Active Workspace' : 'No workspace selected'}
                 </span>
               </div>
-              <ChevronsUpDown className='ml-auto' />
+              {isMobile ? (
+                <ChevronDown aria-hidden='true' className='text-sidebar-foreground/60 group-hover/menu-item:text-sidebar-foreground in-data-[state=open]:text-sidebar-foreground ml-auto size-4 transition-colors' />
+              ) : (
+                <ChevronRight aria-hidden='true' className='text-sidebar-foreground/60 group-hover/menu-item:text-sidebar-foreground in-data-[state=open]:text-sidebar-foreground ml-auto size-4 transition-colors' />
+              )}
             </SidebarMenuButton>
           </DropdownMenuTrigger>
           <DropdownMenuContent
-            className='w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg'
+            {...hoverMenu.contentProps}
+            className={cn('w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg', HOVER_MENU_MOTION_CLASS)}
             align='start'
             side={isMobile ? 'bottom' : 'right'}
             sideOffset={4}

@@ -56,14 +56,21 @@ export function InviteMemberDialog({
   const { show } = useToast()
 
   // Keep the checkbox list in sync if the available workspaces change (e.g. after router.refresh()).
-  React.useEffect(() => {
+  // Adjusted during render rather than in an effect, and keyed on the ids so a new array
+  // with the same workspaces doesn't reset the inviter's choices.
+  const workspacesKey = workspaces.map((w) => w.id).join(',')
+  const [syncedWorkspacesKey, setSyncedWorkspacesKey] = React.useState(workspacesKey)
+  if (workspacesKey !== syncedWorkspacesKey) {
+    setSyncedWorkspacesKey(workspacesKey)
     setWorkspaceIds(workspaces.map((w) => w.id))
-  }, [workspaces])
+  }
 
   const { mutate, isPending, error } = useORPCMutation(() =>
     orpc.org.inviteMember.mutationOptions({
+      // A rejected invite (rate limit, duplicate, plan limit) can't succeed on
+      // an automatic retry, and the retry would spend the next invite slot.
+      retry: false,
       onSuccess: () => {
-        console.log('✅ Invite mutation successful')
         show({ title: 'Invite sent', description: `Invitation sent to ${email}`, variant: 'success' })
         setOpen(false)
         setEmail('')
@@ -73,17 +80,12 @@ export function InviteMemberDialog({
         router.refresh()
       },
       onError: (err: { code: string; message: string }) => {
-        // Log different error types appropriately
-        if (err.code === 'PRECONDITION_FAILED') {
-          console.log('⏱️ Invite rate limited:', err.message)
-        } else if (err.code === 'BAD_REQUEST' && err.message.includes('Disposable emails')) {
-          console.log('🚫 Disposable email blocked:', err.message)
-        } else {
-          console.error('❌ Invite mutation error:', err)
-        }
-        
-        // Only show toast for unexpected errors (not rate limiting or disposable email validation)
-        if (err.code !== 'PRECONDITION_FAILED' && !(err.code === 'BAD_REQUEST' && err.message.includes('Disposable emails'))) {
+        const isRateLimited = err.code === 'PRECONDITION_FAILED'
+        const isDisposableEmail = err.code === 'BAD_REQUEST' && err.message.includes('Disposable emails')
+
+        // Only unexpected errors are logged and toasted (not rate limiting or disposable email validation)
+        if (!isRateLimited && !isDisposableEmail) {
+          console.error('Invite mutation error:', err)
           show({ title: 'Error', description: err.message, variant: 'error' })
         }
         // Rate limiting and disposable email errors will only show inline in the dialog
@@ -97,7 +99,6 @@ export function InviteMemberDialog({
 
   function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    console.log('🚀 Submitting invite form with:', { email, role, workspaceIds, canManageBilling })
     mutate({ email, role, workspaceIds, canManageBilling: role === 'ADMIN' ? canManageBilling : false })
   }
 
@@ -106,14 +107,13 @@ export function InviteMemberDialog({
       <div className='flex flex-col items-end gap-1'>
         <Button
           disabled
-          className='focus:outline-none focus-visible:outline-none focus:ring-0 focus-visible:ring-0'
         >
           <Plus className='mr-2 h-4 w-4' />
           Invite Member
         </Button>
         <Link
           href='/dashboard/billing'
-          className='text-xs text-muted-foreground underline underline-offset-2 hover:text-primary'
+          className='text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground'
         >
           Upgrade to invite teammates
         </Link>
@@ -124,7 +124,7 @@ export function InviteMemberDialog({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button className='focus:outline-none focus-visible:outline-none focus:ring-0 focus-visible:ring-0' suppressHydrationWarning>
+        <Button suppressHydrationWarning>
           <Plus className='mr-2 h-4 w-4' />
           Invite Member
         </Button>
@@ -148,7 +148,7 @@ export function InviteMemberDialog({
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder='colleague@example.com'
-                className='col-span-3 focus-visible:ring-0 focus-visible:ring-offset-0'
+                className='col-span-3'
                 required
               />
             </div>
@@ -157,7 +157,7 @@ export function InviteMemberDialog({
                 Role
               </Label>
               <Select value={role} onValueChange={(v) => setRole(v as 'ADMIN' | 'MEMBER')}>
-                <SelectTrigger className='col-span-3 focus:outline-none focus-visible:outline-none focus:ring-0 focus-visible:ring-0'>
+                <SelectTrigger className='col-span-3'>
                   <SelectValue placeholder='Select a role' />
                 </SelectTrigger>
                 <SelectContent>
@@ -213,14 +213,14 @@ export function InviteMemberDialog({
               </div>
             )}
             {Boolean(error) && (
-              <p className='text-red-500 text-sm'>
+              <p role='alert' className='text-destructive text-sm'>
                 {error instanceof Error ? error.message : 'An error occurred'}
               </p>
             )}
           </div>
           <DialogFooter>
             <Button type='submit' disabled={isPending}>
-              {isPending ? 'Inviting...' : 'Send Invite'}
+              {isPending ? 'Inviting…' : 'Send Invite'}
             </Button>
           </DialogFooter>
         </form>

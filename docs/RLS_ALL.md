@@ -16,6 +16,10 @@ ALTER TABLE public."WorkspaceMember" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."WorkspaceMember" FORCE ROW LEVEL SECURITY;
 ALTER TABLE public."OrganizationInvite" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."OrganizationInvite" FORCE ROW LEVEL SECURITY;
+ALTER TABLE public."ContactRateLimit" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."ContactRateLimit" FORCE ROW LEVEL SECURITY;
+ALTER TABLE public."RateLimit" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."RateLimit" FORCE ROW LEVEL SECURITY;
 
 --  ───────────────────────────────────────────────────────────────
 -- ─── 2. SERVICE ROLE BYPASS ───
@@ -35,6 +39,8 @@ SELECT public.define_service_role_policy('OrganizationMember');
 SELECT public.define_service_role_policy('Workspace');
 SELECT public.define_service_role_policy('WorkspaceMember');
 SELECT public.define_service_role_policy('OrganizationInvite');
+SELECT public.define_service_role_policy('ContactRateLimit');
+SELECT public.define_service_role_policy('RateLimit');
 
 --  ───────────────────────────────────────────────────────────────
 -- ─── 3. USER TABLE ───
@@ -94,6 +100,18 @@ DROP POLICY IF EXISTS "Invite: select by org admin or recipient" ON public."Orga
 CREATE POLICY "Invite: select by org admin or recipient"
 ON public."OrganizationInvite" FOR SELECT TO authenticated
 USING ("organizationId" IN (SELECT m."organizationId" FROM public."OrganizationMember" m WHERE m."userId" = (SELECT auth.uid()::text) AND m.role IN ('ADMIN', 'OWNER')) OR email = (SELECT auth.jwt() ->> 'email'));
+
+--  ───────────────────────────────────────────────────────────────
+-- ─── 5. RATE-LIMIT COUNTERS (server-only) ───
+-- ───────────────────────────────────────────────────────────────
+-- Hashed, short-lived counters written only by the server through Prisma:
+-- ContactRateLimit (contact form) and RateLimit (invites, sign-in).
+-- No client policies on purpose. The migrations revoke PUBLIC, but Supabase
+-- grants anon and authenticated directly, so revoke those too.
+REVOKE ALL ON TABLE public."ContactRateLimit" FROM anon;
+REVOKE ALL ON TABLE public."ContactRateLimit" FROM authenticated;
+REVOKE ALL ON TABLE public."RateLimit" FROM anon;
+REVOKE ALL ON TABLE public."RateLimit" FROM authenticated;
 
 --  ───────────────────────────────────────────────────────────────
 -- ─── 6. PRISMA MIGRATIONS PROTECTION ───

@@ -66,7 +66,7 @@ export default async function OrgDetailPage(props: { params: Promise<{ id: strin
           <Badge
             className={`h-7 px-3 text-xs font-medium border ${
               isOnPaidPlan
-                ? 'bg-primary/10 text-primary border-primary/20'
+                ? 'bg-primary/10 text-foreground border-primary/20'
                 : 'bg-muted text-muted-foreground border-border'
             }`}
           >
@@ -190,7 +190,7 @@ export default async function OrgDetailPage(props: { params: Promise<{ id: strin
                                </TableCell>
                                <TableCell>
                                  {inv.hosted_invoice_url ? (
-                                   <Link href={inv.hosted_invoice_url} target="_blank" className="text-xs text-primary underline">View</Link>
+                                   <Link href={inv.hosted_invoice_url} target="_blank" className="text-xs text-foreground underline decoration-primary underline-offset-2">View</Link>
                                  ) : (
                                    <span className="text-xs text-muted-foreground">N/A</span>
                                  )}

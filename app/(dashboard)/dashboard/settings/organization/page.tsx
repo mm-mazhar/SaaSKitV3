@@ -1,5 +1,6 @@
 // app/(dashboard)/dashboard/settings/organization/page.tsx
 
+import { DashboardPageHeader } from '@/app/(dashboard)/_components/page-header'
 import { MemberRoleSelect } from '@/app/(dashboard)/_components/member-role-select'
 import { BillingAccessToggle } from '@/app/(dashboard)/_components/billing-access-toggle'
 import { InviteMemberDialog } from '@/app/(dashboard)/_components/invite-member-dialog'
@@ -10,6 +11,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import {
     Card,
+    CardAction,
     CardContent,
     CardDescription,
     CardHeader,
@@ -24,11 +26,17 @@ import { getRPCCaller } from '@/lib/orpc/rsc-client'
 import { unstable_noStore as noStore } from 'next/cache'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
+import { requireOrgRole } from '@/lib/auth/guards'
+import { PLAN_IDS, resolveEffectivePlanId } from '@/lib/constants'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
-import { requireOrgRole } from '@/lib/auth/guards'
-import { PLAN_IDS, resolveEffectivePlanId } from '@/lib/constants'
+
+/** Up to two initials from a name or email, for the avatar fallback. */
+function initialsFor(label: string) {
+  const words = label.split('@')[0].split(/[\s._-]+/).filter(Boolean)
+  return (words.length > 1 ? words[0][0] + words[1][0] : (words[0] ?? '?').slice(0, 2)).toUpperCase()
+}
 
 export default async function OrganizationSettingsPage() {
   noStore()
@@ -93,21 +101,21 @@ export default async function OrganizationSettingsPage() {
 
   return (
     <div className='flex flex-1 flex-col gap-4 p-4 pt-0'>
-      <div>
-        <h3 className='text-lg font-medium'>Organization Settings</h3>
-        <p className='text-sm text-muted-foreground'>
-          Manage your organization settings and members.
-        </p>
-      </div>
-      <Tabs defaultValue='members' className='space-y-4'>
+      <DashboardPageHeader
+        title='Organization'
+        description={<>Name, members and invitations for {org.name}.</>}
+      />
+      <Tabs defaultValue='members' className='gap-4'>
         <TabsList>
           <TabsTrigger value='general'>General</TabsTrigger>
           <TabsTrigger value='members'>Members</TabsTrigger>
         </TabsList>
-        <TabsContent value='general' className='space-y-4'>
+        <TabsContent value='general' className='grid max-w-2xl gap-4'>
           <Card>
             <CardHeader>
-              <CardTitle>Organization Name</CardTitle>
+              <CardTitle>
+                <h2>Organization name</h2>
+              </CardTitle>
               <CardDescription>
                 This is your organization&apos;s visible name.
               </CardDescription>
@@ -116,9 +124,11 @@ export default async function OrganizationSettingsPage() {
               <OrgNameForm orgId={org.id} defaultName={org.name} />
             </CardContent>
           </Card>
-          <Card>
+          <Card className='border-destructive/40'>
             <CardHeader>
-              <CardTitle>Danger Zone</CardTitle>
+              <CardTitle className='text-destructive'>
+                <h2>Danger zone</h2>
+              </CardTitle>
               <CardDescription>Delete the organization and all its workspaces.</CardDescription>
             </CardHeader>
             <CardContent>
@@ -141,7 +151,7 @@ export default async function OrganizationSettingsPage() {
                       <Button variant='destructive' disabled className='w-fit'>
                         Delete Organization
                       </Button>
-                      <p className='text-[0.8rem] text-muted-foreground'>
+                      <p className='text-xs text-muted-foreground'>
                         Only owners can delete the organization.
                       </p>
                     </div>
@@ -151,44 +161,46 @@ export default async function OrganizationSettingsPage() {
             </CardContent>
           </Card>
         </TabsContent>
-        <TabsContent value='members' className='space-y-4'>
+        <TabsContent value='members' className='grid max-w-2xl gap-4'>
           <Card>
-            <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
-              <div className='space-y-1'>
-                <CardTitle>Members</CardTitle>
-                <CardDescription>
-                  Manage who has access to this organization.
-                </CardDescription>
-              </div>
-              <InviteMemberDialog
-                orgId={org.id}
-                workspaces={invitableWorkspaces}
-                disabled={isFreePlan}
-                isOwner={currentUserMembership?.role === 'OWNER'}
-              />
+            <CardHeader>
+              <CardTitle>
+                <h2>Members</h2>
+              </CardTitle>
+              <CardDescription>
+                Manage who has access to this organization.
+              </CardDescription>
+              <CardAction>
+                <InviteMemberDialog
+                  orgId={org.id}
+                  workspaces={invitableWorkspaces}
+                  disabled={isFreePlan}
+                  isOwner={currentUserMembership?.role === 'OWNER'}
+                />
+              </CardAction>
             </CardHeader>
             <CardContent>
-              <div className='space-y-4'>
+              <ul className='divide-y'>
                 {org.members.map((member: { id: string; userId: string; role: string; canManageBilling?: boolean; user?: { name?: string; email?: string } }) => (
-                  <div
+                  <li
                     key={member.id}
-                    className='flex items-center justify-between space-x-4'
+                    className='flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-4 first:pt-0 last:pb-0'
                   >
-                    <div className='flex items-center space-x-4'>
+                    <div className='flex min-w-0 items-center gap-4'>
                       <Avatar>
-                        <AvatarImage src={`https://avatar.vercel.sh/${member.userId}`} />
-                        <AvatarFallback>OM</AvatarFallback>
+                        <AvatarImage src={`https://avatar.vercel.sh/${member.userId}`} alt='' />
+                        <AvatarFallback>{initialsFor(member.user?.name || member.user?.email || '?')}</AvatarFallback>
                       </Avatar>
-                      <div>
-                        <p className='text-sm font-medium leading-none'>
+                      <div className='min-w-0'>
+                        <p className='truncate text-sm font-medium leading-none'>
                           {member.user?.name || member.user?.email || `User ID: ${member.userId.substring(0, 8)}...`}
                         </p>
                         {member.user?.name && (
-                          <p className='text-xs text-muted-foreground'>
+                          <p className='mt-1 truncate text-xs text-muted-foreground'>
                             {member.user.email}
                           </p>
                         )}
-                        <div className='mt-1 flex items-center gap-3'>
+                        <div className='mt-2 flex flex-wrap items-center gap-3'>
                           <MemberRoleSelect
                             memberId={member.userId}
                             initialRole={member.role}
@@ -228,18 +240,20 @@ export default async function OrganizationSettingsPage() {
                         currentUserRole={currentUserMembership?.role ?? 'MEMBER'}
                       />
                     </div>
-                  </div>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </CardContent>
           </Card>
 
           {invites.length > 0 && (
             <Card>
               <CardHeader>
-                <CardTitle>Invites</CardTitle>
+                <CardTitle>
+                  <h2>Invitations</h2>
+                </CardTitle>
                 <CardDescription>
-                  Invitations that have been sent.
+                  Invitations sent from this organization.
                 </CardDescription>
               </CardHeader>
               <CardContent>

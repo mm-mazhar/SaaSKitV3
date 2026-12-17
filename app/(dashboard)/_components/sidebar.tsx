@@ -7,6 +7,7 @@ import { Slot } from "@radix-ui/react-slot"
 import { cva, type VariantProps } from "class-variance-authority"
 import { PanelLeftIcon } from "lucide-react"
 
+import { useMediaQuery } from "@/app/hooks/use-media-query"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -33,6 +34,13 @@ const SIDEBAR_WIDTH = "16rem"
 const SIDEBAR_WIDTH_MOBILE = "18rem"
 const SIDEBAR_WIDTH_ICON = "3rem"
 const SIDEBAR_KEYBOARD_SHORTCUT = "b"
+// Hover-to-peek: a collapsed sidebar expands while the mouse rests on it. Desktop widths with a
+// real pointer only; touch and tablet layouts keep the explicit toggle.
+const SIDEBAR_PEEK_QUERY = "(min-width: 1024px) and (hover: hover) and (pointer: fine)"
+const SIDEBAR_PEEK_OPEN_DELAY_MS = 150
+const SIDEBAR_PEEK_CLOSE_DELAY_MS = 400
+// Width and position changes share one ease-out curve so toggling and peeking feel the same.
+const SIDEBAR_TRANSITION = "duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none"
 
 type SidebarContextProps = {
   state: "expanded" | "collapsed"
@@ -42,6 +50,11 @@ type SidebarContextProps = {
   setOpenMobile: (open: boolean) => void
   isMobile: boolean
   toggleSidebar: () => void
+  /** Hover-to-peek is available (desktop width, mouse). */
+  canPeek: boolean
+  /** Collapsed, but temporarily expanded because the mouse is over it. */
+  peeking: boolean
+  setPeeking: (peeking: boolean) => void
 }
 
 const SidebarContext = React.createContext<SidebarContextProps | null>(null)
@@ -69,7 +82,9 @@ function SidebarProvider({
   onOpenChange?: (open: boolean) => void
 }) {
   const isMobile = useIsMobile()
+  const canPeek = useMediaQuery(SIDEBAR_PEEK_QUERY)
   const [openMobile, setOpenMobile] = React.useState(false)
+  const [peekRequested, setPeeking] = React.useState(false)
 
   const [_open, _setOpen] = React.useState(defaultOpen)
   const open = openProp ?? _open
@@ -88,6 +103,8 @@ function SidebarProvider({
   )
 
   const toggleSidebar = React.useCallback(() => {
+    // An explicit toggle always wins over a hover peek: toggling while peeking pins it open.
+    setPeeking(false)
     return isMobile ? setOpenMobile((open) => !open) : setOpen((open) => !open)
   }, [isMobile, setOpen, setOpenMobile])
 
@@ -106,7 +123,8 @@ function SidebarProvider({
     return () => window.removeEventListener("keydown", handleKeyDown)
   }, [toggleSidebar])
 
-  const state = open ? "expanded" : "collapsed"
+  const peeking = peekRequested && !open && canPeek && !isMobile
+  const state = open || peeking ? "expanded" : "collapsed"
 
   const contextValue = React.useMemo<SidebarContextProps>(
     () => ({
@@ -117,8 +135,11 @@ function SidebarProvider({
       openMobile,
       setOpenMobile,
       toggleSidebar,
+      canPeek,
+      peeking,
+      setPeeking,
     }),
-    [state, open, setOpen, isMobile, openMobile, setOpenMobile, toggleSidebar]
+    [state, open, setOpen, isMobile, openMobile, setOpenMobile, toggleSidebar, canPeek, peeking]
   )
 
   return (
@@ -147,6 +168,82 @@ function SidebarProvider({
   )
 }
 
+/**
+ * Expands a collapsed sidebar while the mouse rests on it and collapses it again when the
+ * pointer leaves. It stays open while one of its dropdown menus is open (those render in a
+ * portal, so the pointer is "outside" while using them), and it won't re-open straight after
+ * the user collapses it from inside until the pointer has left once.
+ */
+function useSidebarPeek(containerRef: React.RefObject<HTMLDivElement | null>) {
+  const { open, canPeek, peeking, setPeeking } = useSidebar()
+  const openTimer = React.useRef<number | undefined>(undefined)
+  const closeTimer = React.useRef<number | undefined>(undefined)
+  const blockedUntilLeave = React.useRef(false)
+  const wasOpen = React.useRef(open)
+
+  const clearTimers = React.useCallback(() => {
+    window.clearTimeout(openTimer.current)
+    window.clearTimeout(closeTimer.current)
+    openTimer.current = undefined
+    closeTimer.current = undefined
+  }, [])
+
+  const hasOpenMenu = React.useCallback(
+    () => Boolean(containerRef.current?.querySelector('[aria-haspopup="menu"][aria-expanded="true"]')),
+    [containerRef]
+  )
+
+  const scheduleClose = React.useCallback(() => {
+    window.clearTimeout(closeTimer.current)
+    closeTimer.current = window.setTimeout(() => {
+      closeTimer.current = undefined
+      // Re-checked at fire time: a menu may have opened, or the pointer may have come back.
+      if (hasOpenMenu() || containerRef.current?.matches(":hover")) return
+      setPeeking(false)
+    }, SIDEBAR_PEEK_CLOSE_DELAY_MS)
+  }, [containerRef, hasOpenMenu, setPeeking])
+
+  // Collapsing from inside (the rail) must not immediately re-peek under the same pointer.
+  React.useEffect(() => {
+    if (wasOpen.current && !open) blockedUntilLeave.current = true
+    wasOpen.current = open
+  }, [open])
+
+  // When a sidebar menu closes after the pointer has already left, finish the collapse.
+  React.useEffect(() => {
+    const container = containerRef.current
+    if (!peeking || !container) return
+    const observer = new MutationObserver(() => {
+      if (!hasOpenMenu()) scheduleClose()
+    })
+    observer.observe(container, { subtree: true, attributes: true, attributeFilter: ["aria-expanded"] })
+    return () => observer.disconnect()
+  }, [peeking, containerRef, hasOpenMenu, scheduleClose])
+
+  React.useEffect(() => clearTimers, [clearTimers])
+
+  const onPointerMove = (event: React.PointerEvent) => {
+    if (event.pointerType !== "mouse" || open || !canPeek) return
+    window.clearTimeout(closeTimer.current)
+    closeTimer.current = undefined
+    if (peeking || openTimer.current !== undefined || blockedUntilLeave.current) return
+    openTimer.current = window.setTimeout(() => {
+      openTimer.current = undefined
+      setPeeking(true)
+    }, SIDEBAR_PEEK_OPEN_DELAY_MS)
+  }
+
+  const onPointerLeave = (event: React.PointerEvent) => {
+    if (event.pointerType !== "mouse") return
+    blockedUntilLeave.current = false
+    window.clearTimeout(openTimer.current)
+    openTimer.current = undefined
+    if (peeking && !hasOpenMenu()) scheduleClose()
+  }
+
+  return { onPointerMove, onPointerLeave }
+}
+
 function Sidebar({
   side = "left",
   variant = "sidebar",
@@ -159,7 +256,9 @@ function Sidebar({
   variant?: "sidebar" | "floating" | "inset"
   collapsible?: "offcanvas" | "icon" | "none"
 }) {
-  const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
+  const { isMobile, state, openMobile, setOpenMobile, peeking } = useSidebar()
+  const containerRef = React.useRef<HTMLDivElement>(null)
+  const peekHandlers = useSidebarPeek(containerRef)
 
   if (collapsible === "none") {
     return (
@@ -206,6 +305,7 @@ function Sidebar({
       className="group peer text-sidebar-foreground hidden md:block"
       data-state={state}
       data-collapsible={state === "collapsed" ? collapsible : ""}
+      data-peek={peeking ? "true" : undefined}
       data-variant={variant}
       data-side={side}
       data-slot="sidebar"
@@ -213,18 +313,26 @@ function Sidebar({
       <div
         data-slot="sidebar-gap"
         className={cn(
-          "relative w-(--sidebar-width) bg-transparent transition-[width] duration-200 ease-linear",
+          "relative w-(--sidebar-width) bg-transparent transition-[width]",
+          SIDEBAR_TRANSITION,
           "group-data-[collapsible=offcanvas]:w-0",
           "group-data-[side=right]:rotate-180",
           variant === "floating" || variant === "inset"
             ? "group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4)))]"
-            : "group-data-[collapsible=icon]:w-(--sidebar-width-icon)"
+            : "group-data-[collapsible=icon]:w-(--sidebar-width-icon)",
+          // Peeking overlays the page: the reserved space stays icon-width, so content doesn't reflow.
+          "group-data-[peek=true]:w-(--sidebar-width-icon)"
         )}
       />
       <div
+        ref={containerRef}
         data-slot="sidebar-container"
+        onPointerMove={peekHandlers.onPointerMove}
+        onPointerLeave={peekHandlers.onPointerLeave}
         className={cn(
-          "fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) transition-[left,right,width] duration-200 ease-linear md:flex",
+          "fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) transition-[left,right,width,box-shadow] md:flex",
+          SIDEBAR_TRANSITION,
+          "group-data-[peek=true]:z-30 group-data-[peek=true]:shadow-xl",
           side === "left"
             ? "left-0 group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)]"
             : "right-0 group-data-[collapsible=offcanvas]:right-[calc(var(--sidebar-width)*-1)]",
@@ -505,7 +613,7 @@ const SidebarMenuButton = React.forwardRef<HTMLButtonElement, React.ComponentPro
   ref
 ) {
   const Comp = asChild ? Slot : "button"
-  const { isMobile, state } = useSidebar()
+  const { isMobile, state, canPeek } = useSidebar()
 
   const button = (
     <Comp
@@ -535,7 +643,7 @@ const SidebarMenuButton = React.forwardRef<HTMLButtonElement, React.ComponentPro
       <TooltipContent
         side="right"
         align="center"
-        hidden={state !== "collapsed" || isMobile}
+        hidden={state !== "collapsed" || isMobile || canPeek}
         {...tooltip}
       />
     </Tooltip>

@@ -31,7 +31,7 @@ const bricolage = Bricolage_Grotesque({
   subsets: ['latin'],
   variable: '--font-display',
 })
-const FAVICON_VERSION = '20260405'
+const FAVICON_VERSION = '20260926'
 
 // const geistSans = Geist({
 //   variable: '--font-geist-sans',

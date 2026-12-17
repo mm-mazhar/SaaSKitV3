@@ -4,7 +4,6 @@
 
 import { SidebarTrigger } from '@/app/(dashboard)/_components/sidebar'
 import { Themetoggle } from '@/components/Themetoggle'
-import { Badge } from '@/components/ui/badge'
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -25,11 +24,19 @@ import {
   FileText,
   Home,
   Settings,
+  type LucideIcon,
 } from 'lucide-react'
 // keep the commented off code
 // import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import * as React from 'react'
+
+// Plan and credits are status tags, one pixel shorter than the 28px icon buttons beside them.
+// The odd 27px height (with 1px top padding) is deliberate: the labels' cap height is 9 device
+// pixels at 1x and Chrome snaps text to whole pixels, so an even-height chip always leaves the
+// text half a pixel high. Measured centred at 1x and 2x.
+const USAGE_CHIP_CLASS =
+  'inline-flex h-[27px] items-center rounded-md bg-primary px-3 pt-px text-sm leading-none font-medium whitespace-nowrap text-primary-foreground'
 
 export function TopBar({
   usageInfo,
@@ -57,7 +64,7 @@ export function TopBar({
     billing: 'Billing',
     organization: 'Organization',
   }
-  const icons: Record<string, React.ElementType> = {
+  const icons: Record<string, LucideIcon> = {
     dashboard: ChartNoAxesCombined,
     data: Database,
     documents: FileText,
@@ -120,16 +127,12 @@ export function TopBar({
             const id = usageInfo.currentPlanId
             const base = PRICING_PLANS.find((p) => p.id === id)?.title ?? 'Free'
             return (
-              <Badge className='h-8 px-3 text-sm font-medium leading-none'>
-                {base}
-              </Badge>
+              <span className={USAGE_CHIP_CLASS}>{base}</span>
             )
           })()
         ) : null}
         {usageInfo && (
-          <span className='inline-flex items-center h-8 px-1 rounded-md bg-primary text-primary-foreground font-medium text-sm border leading-none'>
-            Credits: {usageInfo.creditsUsed ?? 0}
-          </span>
+          <span className={USAGE_CHIP_CLASS}>Credits: {usageInfo.creditsUsed ?? 0}</span>
         )}
         {/* keep the commented off */}
         {/* {usageInfo?.creditsUsed === 0 ? (
@@ -153,7 +156,7 @@ export function TopBar({
                   <a
                     href='/dashboard/billing'
                     aria-label='Notifications'
-                    className={`inline-flex h-8 w-8 items-center justify-center rounded-md bg-primary text-primary-foreground font-medium text-sm border border-primary leading-none focus:outline-none focus-visible:outline-none focus:ring-0 focus-visible:ring-0${showNotification ? ' relative after:content-[""] after:absolute after:-top-0.5 after:-right-0.5 after:size-2 after:rounded-full after:bg-destructive' : ''}`}
+                    className={`inline-flex h-8 w-8 items-center justify-center rounded-md bg-primary text-primary-foreground font-medium text-sm border border-primary leading-none outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50${showNotification ? ' relative after:content-[""] after:absolute after:-top-0.5 after:-right-0.5 after:size-2 after:rounded-full after:bg-destructive' : ''}`}
                     data-tooltip-text={tooltipText}
                   >
                     <Bell className='size-4' />

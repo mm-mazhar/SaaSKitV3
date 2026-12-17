@@ -1,0 +1,100 @@
+/*
+ * Drafting-set textures for the marketing site. Everything derives from the scheme
+ * tokens (--foreground, --background, --primary), so light/dark mode and the
+ * Green/Neutral schemes restyle it automatically: ink on paper by day, a night
+ * blueprint in dark mode.
+ */
+
+/* Engineering paper: 24px minor grid with a 120px major grid. */
+.sheet {
+  --grid-minor: color-mix(in oklab, var(--foreground) 4%, transparent);
+  --grid-major: color-mix(in oklab, var(--foreground) 8%, transparent);
+  background-image:
+    linear-gradient(var(--grid-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(var(--grid-minor) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px);
+  background-size:
+    120px 120px,
+    120px 120px,
+    24px 24px,
+    24px 24px;
+  background-position: -1px -1px;
+}
+
+/* Fade the grid out towards the edges so it reads as a sheet, not wallpaper. */
+.sheetFade {
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 45%, transparent 100%);
+}
+
+/* Horizontal ruler: fine ticks every 24px, long ticks every 120px, aligned with the grid. */
+.ruler {
+  height: 12px;
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      color-mix(in oklab, var(--foreground) 35%, transparent) 0 1px,
+      transparent 1px 120px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      color-mix(in oklab, var(--foreground) 20%, transparent) 0 1px,
+      transparent 1px 24px
+    );
+  background-size:
+    100% 12px,
+    100% 6px;
+  background-position:
+    -1px bottom,
+    -1px bottom;
+  background-repeat: no-repeat;
+}
+
+/* Dimension line: |<———— label ————>| */
+.dimension {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.dimension::before,
+.dimension::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: color-mix(in oklab, var(--foreground) 30%, transparent);
+}
+
+.dimensionEnds {
+  border-inline: 1px solid color-mix(in oklab, var(--foreground) 30%, transparent);
+  padding-block: 0.25rem;
+}
+
+/* Hatched fill used on "section cut" surfaces. */
+.hatch {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    color-mix(in oklab, var(--foreground) 7%, transparent) 0 1px,
+    transparent 1px 8px
+  );
+}
+
+/* Page-load reveal: elements rise into place in sequence. Stagger with --delay. */
+.rise {
+  animation: rise 800ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: var(--delay, 0ms);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise {
+    animation: none;
+  }
+}

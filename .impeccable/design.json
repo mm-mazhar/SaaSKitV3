@@ -1,0 +1,312 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-09-27T00:46:43+00:00",
+  "title": "Design System: SaaS Kit V3",
+  "extensions": {
+    "colorMeta": {
+      "signal-green": {
+        "role": "primary",
+        "displayName": "Signal Green",
+        "canonical": "oklch(72.887% 0.21192 147.841)",
+        "tonalRamp": [
+          "oklch(0.15 0.21192 147.841)",
+          "oklch(0.26 0.21192 147.841)",
+          "oklch(0.37 0.21192 147.841)",
+          "oklch(0.48 0.21192 147.841)",
+          "oklch(0.60 0.21192 147.841)",
+          "oklch(0.72 0.21192 147.841)",
+          "oklch(0.84 0.21192 147.841)",
+          "oklch(0.95 0.21192 147.841)"
+        ]
+      },
+      "signal-green-night": {
+        "role": "primary",
+        "displayName": "Signal Green Night",
+        "canonical": "oklch(0.696 0.17 162.48)",
+        "tonalRamp": [
+          "oklch(0.15 0.17 162.48)",
+          "oklch(0.26 0.17 162.48)",
+          "oklch(0.37 0.17 162.48)",
+          "oklch(0.48 0.17 162.48)",
+          "oklch(0.60 0.17 162.48)",
+          "oklch(0.72 0.17 162.48)",
+          "oklch(0.84 0.17 162.48)",
+          "oklch(0.95 0.17 162.48)"
+        ]
+      },
+      "drafting-ink": {
+        "role": "neutral",
+        "displayName": "Drafting Ink",
+        "canonical": "oklch(14.077% 0.0044 285.776)",
+        "tonalRamp": [
+          "oklch(0.15 0.0044 285.776)",
+          "oklch(0.26 0.0044 285.776)",
+          "oklch(0.37 0.0044 285.776)",
+          "oklch(0.48 0.0044 285.776)",
+          "oklch(0.60 0.0044 285.776)",
+          "oklch(0.72 0.0044 285.776)",
+          "oklch(0.84 0.0044 285.776)",
+          "oklch(0.95 0.0044 285.776)"
+        ]
+      },
+      "graphite": {
+        "role": "neutral",
+        "displayName": "Graphite",
+        "canonical": "oklch(0.552 0.016 285.938)",
+        "tonalRamp": [
+          "oklch(0.15 0.016 285.938)",
+          "oklch(0.26 0.016 285.938)",
+          "oklch(0.37 0.016 285.938)",
+          "oklch(0.48 0.016 285.938)",
+          "oklch(0.60 0.016 285.938)",
+          "oklch(0.72 0.016 285.938)",
+          "oklch(0.84 0.016 285.938)",
+          "oklch(0.95 0.016 285.938)"
+        ]
+      },
+      "redline": {
+        "role": "error",
+        "displayName": "Redline",
+        "canonical": "oklch(0.577 0.245 27.325)",
+        "tonalRamp": [
+          "oklch(0.15 0.245 27.325)",
+          "oklch(0.26 0.245 27.325)",
+          "oklch(0.37 0.245 27.325)",
+          "oklch(0.48 0.245 27.325)",
+          "oklch(0.60 0.245 27.325)",
+          "oklch(0.72 0.245 27.325)",
+          "oklch(0.84 0.245 27.325)",
+          "oklch(0.95 0.245 27.325)"
+        ]
+      },
+      "neutral-ink": {
+        "role": "primary",
+        "displayName": "Neutral Ink (Neutral scheme accent)",
+        "canonical": "oklch(0.205 0 0)",
+        "tonalRamp": [
+          "oklch(0.15 0 0)",
+          "oklch(0.26 0 0)",
+          "oklch(0.37 0 0)",
+          "oklch(0.48 0 0)",
+          "oklch(0.60 0 0)",
+          "oklch(0.72 0 0)",
+          "oklch(0.84 0 0)",
+          "oklch(0.95 0 0)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Hero and page <h1>s."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section <h2>s in sheet headers."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "<h3> for rows, phases, cards and dashboard titles."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Paragraphs and ledes at the 14px root."
+      },
+      "accent": {
+        "displayName": "Accent",
+        "purpose": "One italic-serif word per headline, marketing only."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Mono caps annotations and sheet numbers, marketing only."
+      }
+    },
+    "shadows": [
+      {
+        "name": "sheet-lift",
+        "value": "0 30px 60px -30px color-mix(in oklab, var(--foreground) 30%, transparent)",
+        "purpose": "A sheet lying on the table: sign-in sheet, plan-view drawing."
+      },
+      {
+        "name": "component-default",
+        "value": "0 1px 2px 0 rgb(0 0 0 / 0.05)",
+        "purpose": "shadcn shadow-xs/sm on product buttons and cards."
+      }
+    ],
+    "motion": [
+      {
+        "name": "rise",
+        "value": "800ms cubic-bezier(0.2, 0.7, 0.2, 1)",
+        "purpose": "Page-load reveal of hero/page-header elements, staggered by --delay; disabled under reduced motion."
+      },
+      {
+        "name": "phase-in",
+        "value": "600ms cubic-bezier(0.2, 0.7, 0.2, 1)",
+        "purpose": "Construction-sequence phases entering the viewport."
+      },
+      {
+        "name": "marquee",
+        "value": "35s linear infinite",
+        "purpose": "Field-notes testimonial ticker; pauses on hover, off under reduced motion."
+      },
+      {
+        "name": "model-orbit",
+        "value": "continuous (requestAnimationFrame); time freezes while paused",
+        "purpose": "3D tenant model orbit and exploded-view cycle; a single still frame under reduced motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary-marketing",
+      "description": "Main call to action on marketing surfaces (Get Started).",
+      "html": "<button class=\"ds-btn-primary\">Get Started</button>",
+      "css": ".ds-btn-primary { font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-weight: 600; font-size: 14px; min-height: 44px; padding: 0 1.5rem; border: 0; border-radius: calc(0.65rem - 2px); background: var(--primary, oklch(72.887% 0.21192 147.841)); color: var(--primary-foreground, oklch(0.3 0.095 152.535)); cursor: pointer; transition: background 150ms; } .ds-btn-primary:hover { background: color-mix(in oklab, var(--primary, oklch(72.887% 0.21192 147.841)) 90%, transparent); } .ds-btn-primary:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring, oklch(0.723 0.219 149.579)) 50%, transparent); }"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Secondary action beside a primary (View pricing, Review FAQs).",
+      "html": "<button class=\"ds-btn-outline\">View pricing</button>",
+      "css": ".ds-btn-outline { font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-weight: 600; font-size: 14px; height: 2.75rem; padding: 0 1.5rem; border: 1px solid var(--border, oklch(0.92 0.004 286.32)); border-radius: calc(0.65rem - 2px); background: var(--background, oklch(1 0 0)); color: var(--foreground, oklch(14.077% 0.0044 285.776)); cursor: pointer; transition: background 150ms; } .ds-btn-outline:hover { background: color-mix(in oklab, var(--foreground, oklch(14.077% 0.0044 285.776)) 5%, var(--background, oklch(1 0 0))); } .ds-btn-outline:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring, oklch(0.723 0.219 149.579)) 50%, transparent); }"
+    },
+    {
+      "name": "Filter Chip",
+      "kind": "chip",
+      "refersTo": "chip-filter",
+      "description": "Toggle filter in the RFI log (FAQ disciplines); the active state is inverted.",
+      "html": "<div class=\"ds-chips\"><button class=\"ds-chip\" aria-pressed=\"true\">All</button><button class=\"ds-chip\" aria-pressed=\"false\">Billing</button></div>",
+      "css": ".ds-chips { display: flex; gap: 8px; } .ds-chip { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; height: 2.25rem; padding: 0 0.75rem; border: 1px solid var(--border, oklch(0.92 0.004 286.32)); border-radius: calc(0.65rem - 4px); background: transparent; color: var(--muted-foreground, oklch(0.552 0.016 285.938)); cursor: pointer; } .ds-chip:hover { color: var(--foreground, oklch(14.077% 0.0044 285.776)); } .ds-chip[aria-pressed=\"true\"] { background: var(--foreground, oklch(14.077% 0.0044 285.776)); color: var(--background, oklch(1 0 0)); border-color: var(--foreground, oklch(14.077% 0.0044 285.776)); } .ds-chip:focus-visible { outline: 2px solid var(--ring, oklch(0.723 0.219 149.579)); outline-offset: 2px; }"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "shadcn input: hairline border, ring on focus.",
+      "html": "<label class=\"ds-field\"><span>Email</span><input class=\"ds-input\" type=\"email\" placeholder=\"you@company.com\"></label>",
+      "css": ".ds-field { display: grid; gap: 6px; font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 13px; color: var(--foreground, oklch(14.077% 0.0044 285.776)); } .ds-input { font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 14px; height: 2.25rem; padding: 0.25rem 0.75rem; border: 1px solid var(--border, oklch(0.92 0.004 286.32)); border-radius: calc(0.65rem - 2px); background: transparent; color: var(--foreground, oklch(14.077% 0.0044 285.776)); transition: border-color 150ms, box-shadow 150ms; } .ds-input:focus-visible { outline: none; border-color: var(--ring, oklch(0.723 0.219 149.579)); box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring, oklch(0.723 0.219 149.579)) 50%, transparent); }"
+    },
+    {
+      "name": "Sheet Header",
+      "kind": "custom",
+      "refersTo": "typography.headline",
+      "description": "Section intro: mono sheet label, headline with one italic-serif accent, lede, under a hairline rule.",
+      "html": "<header class=\"ds-sheet\"><p class=\"ds-sheet-label\"><b>A-103</b> · Specification</p><div><h2 class=\"ds-sheet-title\">Everything a real SaaS needs, <em>already wired</em> together.</h2><p class=\"ds-sheet-lede\">Multi-tenancy, access control, and billing come standard.</p></div></header>",
+      "css": ".ds-sheet { display: grid; grid-template-columns: 1fr 3fr; gap: 24px; border-top: 1px solid var(--border, oklch(0.92 0.004 286.32)); padding-top: 24px; color: var(--foreground, oklch(14.077% 0.0044 285.776)); } .ds-sheet-label { margin: 0; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted-foreground, oklch(0.552 0.016 285.938)); } .ds-sheet-label b { font-weight: 400; color: var(--foreground, oklch(14.077% 0.0044 285.776)); } .ds-sheet-title { margin: 0; font-family: 'Bricolage Grotesque', ui-sans-serif, sans-serif; font-weight: 600; font-size: 2.25rem; line-height: 1.05; letter-spacing: -0.02em; } .ds-sheet-title em { font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; text-decoration: underline 2px var(--primary, oklch(72.887% 0.21192 147.841)); text-underline-offset: 0.18em; } .ds-sheet-lede { margin: 16px 0 0; font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 16px; line-height: 1.6; color: var(--muted-foreground, oklch(0.552 0.016 285.938)); }"
+    },
+    {
+      "name": "Title Block",
+      "kind": "custom",
+      "refersTo": "spacing.gutter-sm",
+      "description": "Ruled label/value grid, as in an architectural title block.",
+      "html": "<dl class=\"ds-titleblock\"><div><dt>Project</dt><dd>SaaS Kit V3</dd></div><div><dt>Sheet</dt><dd>A-102</dd></div><div><dt>Methods</dt><dd>Google · Magic link</dd></div><div><dt>Provider</dt><dd>Supabase Auth</dd></div></dl>",
+      "css": ".ds-titleblock { display: grid; grid-template-columns: 1fr 1fr; margin: 0; border-top: 1px solid var(--border, oklch(0.92 0.004 286.32)); border-left: 1px solid var(--border, oklch(0.92 0.004 286.32)); font-family: Inter, ui-sans-serif, system-ui, sans-serif; color: var(--foreground, oklch(14.077% 0.0044 285.776)); } .ds-titleblock div { padding: 8px 12px; border-right: 1px solid var(--border, oklch(0.92 0.004 286.32)); border-bottom: 1px solid var(--border, oklch(0.92 0.004 286.32)); } .ds-titleblock dt { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted-foreground, oklch(0.552 0.016 285.938)); } .ds-titleblock dd { margin: 2px 0 0; font-size: 14px; font-weight: 500; }"
+    },
+    {
+      "name": "Keynote",
+      "kind": "custom",
+      "refersTo": "keynote",
+      "description": "Numbered marker pinned over a screenshot and repeated in its legend.",
+      "html": "<div class=\"ds-legend\"><span class=\"ds-keynote\">1</span><span><b>Org &amp; workspace switcher</b><br>Tenant-scoped navigation</span></div>",
+      "css": ".ds-legend { display: flex; gap: 12px; align-items: flex-start; font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 14px; color: var(--muted-foreground, oklch(0.552 0.016 285.938)); } .ds-legend b { color: var(--foreground, oklch(14.077% 0.0044 285.776)); font-weight: 500; } .ds-keynote { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 1.5rem; height: 1.5rem; border: 1px solid var(--primary, oklch(72.887% 0.21192 147.841)); border-radius: 999px; background: var(--background, oklch(1 0 0)); color: var(--foreground, oklch(14.077% 0.0044 285.776)); font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; font-weight: 500; }"
+    },
+    {
+      "name": "Schedule Row",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Numbered, hairline-ruled rows used for features, values and the RFI log.",
+      "html": "<ol class=\"ds-schedule\"><li><span class=\"ds-idx\">01</span><h3>Multi-tenant by default</h3><p>Organizations, workspaces and plan-based limits from the first commit.</p></li><li><span class=\"ds-idx\">02</span><h3>Role-based access control</h3><p>Owner, Admin and Member roles plus per-workspace grants.</p></li></ol>",
+      "css": ".ds-schedule { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--border, oklch(0.92 0.004 286.32)); font-family: Inter, ui-sans-serif, system-ui, sans-serif; color: var(--foreground, oklch(14.077% 0.0044 285.776)); } .ds-schedule li { display: grid; grid-template-columns: 3rem 1fr 1.4fr; gap: 16px; align-items: baseline; padding: 24px 12px; border-top: 1px solid var(--border, oklch(0.92 0.004 286.32)); transition: background 150ms; } .ds-schedule li:hover { background: color-mix(in oklab, var(--foreground, oklch(14.077% 0.0044 285.776)) 4%, transparent); } .ds-idx { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 13px; color: var(--muted-foreground, oklch(0.552 0.016 285.938)); } .ds-schedule h3 { margin: 0; font-family: 'Bricolage Grotesque', ui-sans-serif, sans-serif; font-size: 18px; font-weight: 600; letter-spacing: -0.02em; } .ds-schedule p { margin: 0; color: var(--muted-foreground, oklch(0.552 0.016 285.938)); line-height: 1.6; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Architect's Drawing Set",
+    "overview": "The product is a building kit for SaaS, so the interface is drawn like one. Every marketing page is a numbered sheet in a set (A-101 on the landing page through A-501 at sign-in, S-01/S-02 for the legal documents, A-900 for the closing sheet in the footer). Sheets sit on engineering paper, carry rulers, sheet numbers and title blocks, and annotate themselves in small monospace capitals the way a draftsperson labels a drawing. The landing hero is the building itself: a live 3D architectural model in which each floor is an organization, rooms are workspaces, and lit points are members.\n\nThe same drawing works in two lights. In light mode it is ink on white drafting paper; in dark mode it is a night blueprint, near-black with chalk-white line work. Everything is drawn from the scheme tokens, so the Green scheme inks the accents in signal green, Green Extended and Orange ink them in forest green and burnt orange on cool slate neutrals, and the Neutral scheme renders the whole set in monochrome graphite. Four schemes × two modes = eight valid renderings of every screen; none may be treated as an afterthought.\n\nThe set has two registers. The **marketing site is the expressive layer**: large display type, an italic-serif accent word per headline, hatching, dimension lines, keynotes, a 3D model. The **product (dashboard and admin) is the operational layer**: the same tokens and type, shadcn/ui components at a dense 14px root, no drafting ornament. Brand shows up in the product through precise details, not decoration.",
+    "keyCharacteristics": [
+      "Numbered sheets, rulers, title blocks and keynotes on marketing surfaces",
+      "Hairline rules and ruled grids instead of floating cards and heavy shadows",
+      "One italic-serif accent word per headline; everything else is Bricolage or Inter",
+      "Small monospace capitals for annotations, never for sentences",
+      "Every color comes from a scheme token; eight renderings (Green/Green Extended/Orange/Neutral × light/dark) are all first-class",
+      "Dense operational product UI (14px root) beneath an airy, editorial marketing site"
+    ],
+    "rules": [
+      {
+        "name": "The Token-Only Rule",
+        "body": "No raw palette colors (`emerald-500`, `#58a6ff`, `rgba(...)`) in components. Every color resolves from a scheme token or a `color-mix()` of tokens, because anything else breaks in most of the eight renderings. Exceptions are third-party brand marks (the Google logo) and raster assets.",
+        "section": "colors"
+      },
+      {
+        "name": "The Signal-Not-Surface Rule",
+        "body": "Signal Green marks things; it does not fill areas. Buttons and small markers only. No green section backgrounds, no green body text.",
+        "section": "colors"
+      },
+      {
+        "name": "The Accent-Is-Not-Text Rule",
+        "body": "Never set text in `text-primary`, in any scheme. Every accent fails 4.5:1 against the page in one of the modes: Green is ≈2.2:1 on paper, and Green Extended and Orange are ≈2.7:1 on the night blueprint. Text is `text-foreground` or `text-muted-foreground`. The accent carries the signal next to the text: link underlines (`underline decoration-primary`), badge fills and borders (`bg-primary/10 border-primary/20` with `text-foreground`), rings, dots and icons. Hover states move toward `text-foreground`, not the accent.",
+        "section": "colors"
+      },
+      {
+        "name": "The Ink-On-Signal Rule",
+        "body": "Text on a Signal Green fill is always the dark Signal Green Ink, in both modes, at ≥ 4.5:1 (currently 5.8:1 light, 6.2:1 dark). Retune `--primary-foreground` rather than overriding colors on individual buttons. The sidebar's primary pair follows the same rule.",
+        "section": "colors"
+      },
+      {
+        "name": "The One-Accent Rule",
+        "body": "At most one italic-serif accent per headline, and none in body copy, buttons or labels.",
+        "section": "typography"
+      },
+      {
+        "name": "The Label-Not-Sentence Rule",
+        "body": "Monospace capitals are for short labels (≤ 4 words). Never set a sentence, a button or an error message in them.",
+        "section": "typography"
+      },
+      {
+        "name": "The Paper-Not-Glass Rule",
+        "body": "Surfaces are paper or sheet, never frosted glass. Backdrop blur is limited to small overlays that sit on moving content (3D callouts, the fixed header on scroll).",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** draw every color from a scheme token (`bg-card`, `text-muted-foreground`, `border`, `color-mix(in oklab, var(--foreground) 8%, transparent)`), and check all eight renderings: four schemes × light/dark.",
+      "**Do** number marketing sheets and label them in IBM Plex Mono 11px caps (`A-104 · CONSTRUCTION SEQUENCE`).",
+      "**Do** use one italic-serif Accent word per headline, underlined in Signal Green.",
+      "**Do** present lists of features, values and FAQs as numbered, hairline-ruled schedules.",
+      "**Do** build shared grids with `border-t border-l` on the container and `border-r border-b` on cells.",
+      "**Do** give every motion a `prefers-reduced-motion` alternative that keeps the final state (the 3D model freezes on a frame; page reveals render in place).",
+      "**Do** give any decoration that moves for more than 5 seconds a visible Pause control (the 3D model, the testimonial marquee), and pause the marquee on hover and keyboard focus.",
+      "**Do** make every interactive target on marketing surfaces at least 44px (`min-h-[44px]`): the 87.5% root makes nominal Tailwind sizes smaller than they read.",
+      "**Do** keep the product UI on shadcn defaults at the 14px root; bring brand in through tokens and type, not drafting ornament."
+    ],
+    "donts": [
+      "**Don't** use raw Tailwind palette colors or hex values in components.",
+      "**Don't** set text in `text-primary` in any scheme. Put the accent on the underline, fill or border instead.",
+      "**Don't** fill sections or large surfaces with Signal Green.",
+      "**Don't** set sentences, buttons or errors in monospace capitals.",
+      "**Don't** use frosted glass panels, gradient text, glow effects or animated shine borders; this set is paper and ink.",
+      "**Don't** put drafting ornament (rulers, hatching, keynotes, sheet numbers) inside dashboard or admin screens.",
+      "**Don't** render the site name as a heading; each page has exactly one `<h1>`."
+    ]
+  }
+}

@@ -5,7 +5,8 @@ import React from 'react'
 
 interface PageSectionProps extends React.HTMLAttributes<HTMLElement> {
   children: React.ReactNode
-  as?: React.ElementType
+  /** Sectioning element to render; limited to elements that make sense for a page section. */
+  as?: 'section' | 'div' | 'article' | 'aside' | 'header' | 'footer' | 'main'
   containerClassName?: string
 }
 

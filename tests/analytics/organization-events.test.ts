@@ -57,6 +57,14 @@ vi.mock('@/lib/services/invitation-service', () => ({
   },
 }))
 
+// The shared invite limiter needs Postgres; it is covered by
+// tests/contact/shared-rate-limit.test.ts. Here every invite is within limits.
+vi.mock('@/lib/rate-limit', () => ({
+  getRateLimitSecret: () => 'test-rate-limit-secret',
+  consumeRateLimit: vi.fn(async () => ({ allowed: true })),
+  refundRateLimit: vi.fn(async () => {}),
+}))
+
 vi.mock('@/app/lib/email', () => ({
   sendInviteEmail: vi.fn(async () => {}),
   sendCancellationEmail: vi.fn(async () => {}),
