@@ -9,7 +9,8 @@ import {
 } from '@/app/(marketing)/_components/drafting/drafting'
 import SiteLogo from '@/app/(marketing)/_components/Sitelogo'
 import { Button } from '@/components/ui/button'
-import { APP_DESCRIPTION_LONG, NEXT_PUBLIC_SITE_NAME, SOCIAL_LINKS } from '@/lib/constants'
+import { getCompanyDetails } from '@/lib/company'
+import { APP_DESCRIPTION_LONG, SOCIAL_LINKS } from '@/lib/constants'
 import Link from 'next/link'
 import { type IconType } from 'react-icons'
 import { FaLinkedinIn } from 'react-icons/fa6'
@@ -37,6 +38,8 @@ type FooterSectionProps = {
 }
 
 export default function FooterSection({ isAuthenticated = false }: FooterSectionProps) {
+  const { legalName } = getCompanyDetails()
+
   return (
     <footer className='w-full pt-8 pb-8'>
       <div className={DRAFTING_CONTAINER}>
@@ -112,7 +115,7 @@ export default function FooterSection({ isAuthenticated = false }: FooterSection
 
         <div className='mt-10 flex flex-col items-start justify-between gap-2 border-t pt-6 sm:flex-row sm:items-center'>
           <Annotation>
-            © {new Date().getFullYear()} {NEXT_PUBLIC_SITE_NAME}. All rights reserved.
+            © {new Date().getFullYear()} {legalName}. All rights reserved.
           </Annotation>
           <Annotation aria-hidden='true'>Sheet A-900 of A-900</Annotation>
         </div>
