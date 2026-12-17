@@ -16,6 +16,8 @@ ALTER TABLE public."WorkspaceMember" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."WorkspaceMember" FORCE ROW LEVEL SECURITY;
 ALTER TABLE public."OrganizationInvite" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."OrganizationInvite" FORCE ROW LEVEL SECURITY;
+ALTER TABLE public."ContactRateLimit" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."ContactRateLimit" FORCE ROW LEVEL SECURITY;
 
 --  ───────────────────────────────────────────────────────────────
 -- ─── 2. SERVICE ROLE BYPASS ───
@@ -35,6 +37,7 @@ SELECT public.define_service_role_policy('OrganizationMember');
 SELECT public.define_service_role_policy('Workspace');
 SELECT public.define_service_role_policy('WorkspaceMember');
 SELECT public.define_service_role_policy('OrganizationInvite');
+SELECT public.define_service_role_policy('ContactRateLimit');
 
 --  ───────────────────────────────────────────────────────────────
 -- ─── 3. USER TABLE ───
@@ -94,6 +97,15 @@ DROP POLICY IF EXISTS "Invite: select by org admin or recipient" ON public."Orga
 CREATE POLICY "Invite: select by org admin or recipient"
 ON public."OrganizationInvite" FOR SELECT TO authenticated
 USING ("organizationId" IN (SELECT m."organizationId" FROM public."OrganizationMember" m WHERE m."userId" = (SELECT auth.uid()::text) AND m.role IN ('ADMIN', 'OWNER')) OR email = (SELECT auth.jwt() ->> 'email'));
+
+--  ───────────────────────────────────────────────────────────────
+-- ─── 5. CONTACT-FORM RATE LIMITS (server-only) ───
+-- ───────────────────────────────────────────────────────────────
+-- Hashed, short-lived counters written only by the server through Prisma.
+-- No client policies on purpose. The migration revokes PUBLIC, but Supabase
+-- grants anon and authenticated directly, so revoke those too.
+REVOKE ALL ON TABLE public."ContactRateLimit" FROM anon;
+REVOKE ALL ON TABLE public."ContactRateLimit" FROM authenticated;
 
 --  ───────────────────────────────────────────────────────────────
 -- ─── 6. PRISMA MIGRATIONS PROTECTION ───

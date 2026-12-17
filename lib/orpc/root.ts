@@ -5,6 +5,7 @@ import { workspaceRouter } from './routers/workspace'
 import { userRouter } from './routers/user'
 import { adminRouter } from './routers/admin'
 import { billingRouter } from './routers/billing'
+import { contactRouter } from './routers/contact'
 
 /**
  * Root application router
@@ -17,6 +18,7 @@ export const appRouter = {
   user: userRouter,
   admin: adminRouter,
   billing: billingRouter,
+  contact: contactRouter,
 }
 
 /**

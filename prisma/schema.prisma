@@ -177,3 +177,14 @@ model OrganizationInvite {
   @@index([email])
   @@index([organizationId])
 }
+
+// Fixed-window counters for the public contact form (lib/contact/rate-limit.ts).
+// `key` is an HMAC of the IP or email plus the window; contact messages
+// themselves are never stored.
+model ContactRateLimit {
+  key       String   @id
+  count     Int      @default(1)
+  expiresAt DateTime
+
+  @@index([expiresAt])
+}

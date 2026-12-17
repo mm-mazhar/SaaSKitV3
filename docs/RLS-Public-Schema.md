@@ -10,6 +10,9 @@ ALTER TABLE "Organization" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "OrganizationMember" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "Workspace" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "OrganizationInvite" ENABLE ROW LEVEL SECURITY;
+-- Contact-form rate-limit counters. The migration already enables RLS; it has
+-- no client policies on purpose (server-only, see docs/contact-form.md).
+ALTER TABLE "ContactRateLimit" ENABLE ROW LEVEL SECURITY;
 
 -- ========================================================
 -- USER TABLE
@@ -245,4 +248,5 @@ CREATE POLICY "Service role has full access" ON "Organization" FOR ALL USING (au
 CREATE POLICY "Service role has full access" ON "OrganizationMember" FOR ALL USING (auth.role() = 'service_role');
 CREATE POLICY "Service role has full access" ON "Workspace" FOR ALL USING (auth.role() = 'service_role');
 CREATE POLICY "Service role has full access" ON "OrganizationInvite" FOR ALL USING (auth.role() = 'service_role');
+CREATE POLICY "Service role has full access" ON "ContactRateLimit" FOR ALL USING (auth.role() = 'service_role');
 CREATE POLICY "Service role has full access" ON "Subscription" FOR ALL USING (auth.role() = 'service_role');
