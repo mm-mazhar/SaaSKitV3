@@ -188,3 +188,12 @@ model ContactRateLimit {
 
   @@index([expiresAt])
 }
+
+/// Generic short-lived counters. Keys are keyed hashes; no raw IPs or emails.
+model RateLimit {
+  key       String   @id
+  count     Int      @default(1)
+  expiresAt DateTime
+
+  @@index([expiresAt])
+}
