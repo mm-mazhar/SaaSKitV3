@@ -7,7 +7,7 @@ import { ORPCError } from '@orpc/server'
 import { PrismaPg } from '@prisma/adapter-pg'
 import { PrismaClient } from '@prisma/client'
 import { Pool } from 'pg'
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { consumeContactRateLimit } from '@/lib/contact/rate-limit'
 
 const DATABASE_URL = process.env.CONTACT_TEST_DATABASE_URL
@@ -78,6 +78,14 @@ describe.skipIf(!DATABASE_URL)('consumeContactRateLimit (Postgres)', () => {
     // Rejected attempts roll back, so only the admitted three are counted.
     expect(await countFor(`email:same@visitor.test:${hour}`)).toBe(3)
     expect(await countFor(`total:${day}`)).toBe(3)
+  })
+
+  it('applies limits overridden through env', async () => {
+    vi.stubEnv('CONTACT_LIMIT_PER_EMAIL_PER_HOUR', '1')
+    const now = new Date('2026-12-17T10:15:00Z')
+
+    expect(await outcome(consume('198.51.100.1', 'env@visitor.test', now))).toBe('ok')
+    expect(await outcome(consume('198.51.100.2', 'env@visitor.test', now))).toBe('limited')
   })
 
   it('treats email addresses case-insensitively', async () => {

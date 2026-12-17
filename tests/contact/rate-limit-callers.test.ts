@@ -84,6 +84,15 @@ describe('inviteMember rate limit', () => {
     expect(limiter.refundRateLimit).not.toHaveBeenCalled()
   })
 
+  it('uses the invite limits from env', async () => {
+    vi.stubEnv('INVITE_LIMIT_MAX', '3')
+    vi.stubEnv('INVITE_LIMIT_WINDOW_SECONDS', '300')
+
+    await call(organizationRouter.inviteMember, INVITE_INPUT, { context: inviteContext() })
+
+    expect(limiter.consumeRateLimit.mock.calls[0][1]).toEqual({ key: 'invite:org-1:user-1', max: 3, windowMs: 300_000 })
+  })
+
   it('rejects with the wait time when the limit is hit, without creating an invite', async () => {
     limiter.consumeRateLimit.mockResolvedValue({ allowed: false, retryAfterSeconds: 42 })
 
@@ -135,6 +144,19 @@ describe('validateEmail sign-in rate limit', () => {
       { key: 'signin-email:ada@example.com', max: 5, windowMs: 900_000 },
     ])
     expect(limiter.consumeRateLimit.mock.calls[0][0]).toBe(prismaMock)
+  })
+
+  it('uses the sign-in limits from env', async () => {
+    vi.stubEnv('SIGNIN_LIMIT_PER_EMAIL', '2')
+    vi.stubEnv('SIGNIN_LIMIT_PER_IP', '10')
+    vi.stubEnv('SIGNIN_LIMIT_WINDOW_MINUTES', '5')
+
+    await validateEmail('ada@example.com')
+
+    expect(limiter.consumeRateLimit.mock.calls.map(([, rule]) => rule)).toEqual([
+      { key: 'signin-ip:local', max: 10, windowMs: 300_000 },
+      { key: 'signin-email:ada@example.com', max: 2, windowMs: 300_000 },
+    ])
   })
 
   it('uses the real client IP on Vercel', async () => {

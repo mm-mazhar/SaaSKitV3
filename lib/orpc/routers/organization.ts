@@ -14,6 +14,7 @@ import { sendInviteEmail, sendCancellationEmail } from '@/app/lib/email'
 import { isDisposableEmail } from '@/lib/email-validator'
 import { getFallbackMembership } from '@/lib/auth/guards'
 import { consumeRateLimit, getRateLimitSecret, refundRateLimit } from '@/lib/rate-limit'
+import { getInviteLimits } from '@/lib/rate-limit-config'
 import { cookies } from 'next/headers'
 
 /**
@@ -376,15 +377,15 @@ export const organizationRouter = {
         })
       }
       
-      // One invite per inviter per organization per minute, held in Postgres so
-      // it applies across serverless instances. Fails closed: invites send
+      // Invites per inviter per organization (default 1 per minute, see
+      // getInviteLimits), held in Postgres so it applies across serverless instances. Fails closed: invites send
       // email on our behalf, so no limiter means no invites.
       const rateLimitSecret = getRateLimitSecret()
       if (!rateLimitSecret) {
         console.error('[inviteMember] RATE_LIMIT_SECRET (or CONTACT_RATE_LIMIT_SECRET / CRON_SECRET) is not set')
         throw new ORPCError('INTERNAL_SERVER_ERROR', { message: 'Invitations are temporarily unavailable.' })
       }
-      const rateLimitRule = { key: `invite:${context.orgId}:${context.user.id}`, max: 1, windowMs: 60_000 }
+      const rateLimitRule = { key: `invite:${context.orgId}:${context.user.id}`, ...getInviteLimits() }
       const rateLimit = await consumeRateLimit(context.db, rateLimitRule, rateLimitSecret)
       if (!rateLimit.allowed) {
         console.log(`⏱️ Rate limit hit for ${context.user.email}: ${rateLimit.retryAfterSeconds}s remaining`)

@@ -26,11 +26,13 @@ The procedure runs these checks in order:
 
 ## Limits
 
-| Limit | Window |
-| --- | --- |
-| 5 submissions per IP | per clock hour |
-| 3 submissions per email address (case-insensitive) | per clock hour |
-| 100 submissions in total | per UTC day |
+| Limit | Window | Env override |
+| --- | --- | --- |
+| 5 submissions per IP | per clock hour | `CONTACT_LIMIT_PER_IP_PER_HOUR` |
+| 3 submissions per email address (case-insensitive) | per clock hour | `CONTACT_LIMIT_PER_EMAIL_PER_HOUR` |
+| 100 submissions in total | per UTC day | `CONTACT_LIMIT_TOTAL_PER_DAY` |
+
+The numbers are the defaults. Set the env var to a positive whole number to change one (`lib/rate-limit-config.ts`). An invalid value logs an error and uses the default. The windows themselves are fixed.
 
 - Counters live in Postgres (`lib/contact/rate-limit.ts`), so they hold across serverless instances.
 - Keys are HMAC-SHA256 hashes of the IP or email plus the window, keyed with `CONTACT_RATE_LIMIT_SECRET` (or `CRON_SECRET`). The table never holds a plain IP or email.

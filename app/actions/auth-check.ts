@@ -6,14 +6,9 @@ import prisma from '@/app/lib/db'
 import { isDisposableEmail } from '@/lib/email-validator'
 import { CHECK_DISPOSABLE_EMAILS } from '@/lib/constants'
 import { consumeRateLimit, getRateLimitSecret } from '@/lib/rate-limit'
+import { getSignInLimits } from '@/lib/rate-limit-config'
 import { getClientIp } from '@/lib/request-ip'
 import { headers } from 'next/headers'
-
-const SIGN_IN_WINDOW_MS = 15 * 60 * 1000
-// The IP cap is roomy because offices and mobile carriers put many people
-// behind one address; the per-email cap is what stops hammering one inbox.
-const SIGN_IN_MAX_PER_EMAIL = 5
-const SIGN_IN_MAX_PER_IP = 30
 
 /**
  * Pre-flight check the email sign-in form runs before it asks Supabase for a
@@ -57,9 +52,12 @@ async function checkSignInRateLimit(email: string): Promise<number | null> {
 
   try {
     const ip = getClientIp(await headers())
+    // The IP cap is roomy because offices and mobile carriers put many people
+    // behind one address; the per-email cap is what stops hammering one inbox.
+    const { perEmail, perIp, windowMs } = getSignInLimits()
     const rules = [
-      { key: `signin-ip:${ip}`, max: SIGN_IN_MAX_PER_IP, windowMs: SIGN_IN_WINDOW_MS },
-      { key: `signin-email:${email.trim().toLowerCase()}`, max: SIGN_IN_MAX_PER_EMAIL, windowMs: SIGN_IN_WINDOW_MS },
+      { key: `signin-ip:${ip}`, max: perIp, windowMs },
+      { key: `signin-email:${email.trim().toLowerCase()}`, max: perEmail, windowMs },
     ]
     let retryAfterSeconds: number | null = null
     for (const rule of rules) {

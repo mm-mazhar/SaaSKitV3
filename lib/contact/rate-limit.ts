@@ -3,13 +3,15 @@
 import { createHmac } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { ORPCError } from '@orpc/server'
+import { getContactLimits } from '@/lib/rate-limit-config'
 
 const HOUR_MS = 3_600_000
 const DAY_MS = 86_400_000
 
 /**
  * Counts one contact-form submission against three fixed-window limits:
- * 5 per IP per hour, 3 per email per hour, and 100 per day in total.
+ * per IP per clock hour, per email per clock hour, and in total per UTC day.
+ * Defaults are 5, 3 and 100; see getContactLimits for the env overrides.
  *
  * Counters live in Postgres so the limit holds across serverless instances.
  * Keys are HMAC-SHA256 hashes of the IP or email plus the window, so the
@@ -28,10 +30,11 @@ export async function consumeContactRateLimit(
 ): Promise<void> {
   const hour = Math.floor(now.getTime() / HOUR_MS)
   const day = Math.floor(now.getTime() / DAY_MS)
+  const config = getContactLimits()
   const limits = [
-    { key: `ip:${ip}:${hour}`, max: 5, end: (hour + 1) * HOUR_MS },
-    { key: `email:${email.toLowerCase()}:${hour}`, max: 3, end: (hour + 1) * HOUR_MS },
-    { key: `total:${day}`, max: 100, end: (day + 1) * DAY_MS },
+    { key: `ip:${ip}:${hour}`, max: config.perIpPerHour, end: (hour + 1) * HOUR_MS },
+    { key: `email:${email.toLowerCase()}:${hour}`, max: config.perEmailPerHour, end: (hour + 1) * HOUR_MS },
+    { key: `total:${day}`, max: config.totalPerDay, end: (day + 1) * DAY_MS },
   ]
 
   await db.$transaction(async (tx) => {

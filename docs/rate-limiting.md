@@ -10,6 +10,8 @@ The app limits abuse-prone actions with fixed-window counters stored in Postgres
 | Email sign-in (magic link) | 5 per email and 30 per IP, per 15 minutes | `validateEmail` in `app/actions/auth-check.ts` | **Fails open.** The attempt is allowed and the error is logged. |
 | Contact form | 5 per IP per hour, 3 per email per hour, 100 per day | `lib/contact/rate-limit.ts` | Fails closed. See [contact-form.md](./contact-form.md). |
 
+All the numbers above are defaults that can be overridden per environment. See [Configuration](#configuration).
+
 - **Invites.** The window starts at the first invite. If an invite fails before it is created (for example "already a member" or a plan limit), the attempt is refunded so the inviter can correct it right away. The dialog shows "Please wait N seconds before sending another invite."
 - **Sign-in.** The check runs in the server action the form calls before it asks Supabase for a magic link. Someone calling Supabase's API directly skips it. Turnstile and Supabase's own auth rate limits cover that path. The IP cap is roomy because offices and mobile carriers share IPs.
 - **Contact form.** It keeps its own `ContactRateLimit` table and clock-hour windows. The shared limiter below does not replace it.
@@ -29,6 +31,21 @@ The app limits abuse-prone actions with fixed-window counters stored in Postgres
 | --- | --- |
 | `RATE_LIMIT_SECRET` | Server-only HMAC key for invites and sign-in. Falls back to `CONTACT_RATE_LIMIT_SECRET`, then `CRON_SECRET`. Generate with `openssl rand -hex 32`. |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Public Turnstile site key. Empty hides the widget and sign-in works without CAPTCHA. |
+
+Limit numbers are read from server-only env vars in `lib/rate-limit-config.ts`. Leave a variable empty to use its default. A value that isn't a positive whole number logs an error and falls back to the default. Changes apply after a redeploy, or after a dev-server restart locally.
+
+| Variable | Default | Limit |
+| --- | --- | --- |
+| `SIGNIN_LIMIT_PER_EMAIL` | 5 | Sign-in attempts per email per window |
+| `SIGNIN_LIMIT_PER_IP` | 30 | Sign-in attempts per IP per window |
+| `SIGNIN_LIMIT_WINDOW_MINUTES` | 15 | Sign-in window |
+| `INVITE_LIMIT_MAX` | 1 | Invites per inviter per organization per window |
+| `INVITE_LIMIT_WINDOW_SECONDS` | 60 | Invite window |
+| `CONTACT_LIMIT_PER_IP_PER_HOUR` | 5 | Contact messages per IP per clock hour |
+| `CONTACT_LIMIT_PER_EMAIL_PER_HOUR` | 3 | Contact messages per email per clock hour |
+| `CONTACT_LIMIT_TOTAL_PER_DAY` | 100 | Contact messages site-wide per UTC day |
+
+Supabase Auth's own limits (emails per hour, sign-ins per 5 minutes, minimum interval) are set in the Supabase dashboard and can't be set from `.env`.
 
 After pulling: run `pnpm prisma generate`, then `pnpm prisma migrate deploy`, then fully restart the dev server. The server caches the Prisma client on `globalThis`, so a stale one throws `Cannot read properties of undefined (reading 'deleteMany')`. `pnpm build` runs `prisma migrate deploy`, so a Vercel preview applies the migration to the Preview environment's database.
 
