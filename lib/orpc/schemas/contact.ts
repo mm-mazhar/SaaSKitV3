@@ -25,6 +25,8 @@ export const contactInputSchema = z.object({
   // Generated once per message on the client and reused across retries, so
   // Resend's idempotency key drops duplicate sends.
   submissionId: z.string().uuid(),
+  // Turnstile token; required by the server only when the bot check is on.
+  captchaToken: z.string().max(2048).optional(),
 })
 
 export const contactOutputSchema = z.object({ accepted: z.literal(true) })

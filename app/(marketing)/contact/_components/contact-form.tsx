@@ -16,6 +16,7 @@ import {
   type ContactTopic,
 } from '@/lib/orpc/schemas/contact'
 import { cn } from '@/lib/utils'
+import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile'
 import { ORPCError } from '@orpc/client'
 import Link from 'next/link'
 import { useId, useRef, useState } from 'react'
@@ -33,6 +34,11 @@ const formSchema = contactInputSchema.omit({ submissionId: true })
 
 // Server errors whose messages are written for visitors; anything else gets a generic message.
 const VISITOR_FACING_CODES = new Set(['FORBIDDEN', 'TOO_MANY_REQUESTS', 'SERVICE_UNAVAILABLE'])
+// BAD_REQUEST is mostly schema validation (generic text), except the bot check's own messages.
+const VISITOR_FACING_MESSAGES = new Set([
+  'Please complete the verification and try again.',
+  'Verification failed. Please try again.',
+])
 const GENERIC_ERROR = 'Your message could not be sent. Please try again or email us directly.'
 
 // Matches Input's height and adds the focus ring the native controls lack.
@@ -44,14 +50,23 @@ const NATIVE_FIELD_CLASS = cn(
 )
 
 function errorMessage(error: unknown): string {
-  if (error instanceof ORPCError && VISITOR_FACING_CODES.has(error.code)) {
+  if (
+    error instanceof ORPCError &&
+    (VISITOR_FACING_CODES.has(error.code) || VISITOR_FACING_MESSAGES.has(error.message))
+  ) {
     return error.message
   }
   return GENERIC_ERROR
 }
 
-/** Public contact form; delivers the message by email through the contact.submit procedure. */
-export function ContactForm() {
+/**
+ * Public contact form; delivers the message by email through the contact.submit procedure.
+ *
+ * `captchaSiteKey` is passed only when the server has both Turnstile keys for
+ * the contact widget (see isContactCaptchaEnabled), so the form never demands
+ * a token the server wouldn't check.
+ */
+export function ContactForm({ captchaSiteKey }: { captchaSiteKey?: string }) {
   const id = useId()
   const [values, setValues] = useState<FormValues>(EMPTY_VALUES)
   const [errors, setErrors] = useState<FieldErrors>({})
@@ -59,13 +74,24 @@ export function ContactForm() {
   // Reused while the visitor retries the same payload, so Resend's idempotency
   // key suppresses a duplicate email if an earlier attempt actually went out.
   const submission = useRef<{ id: string; payload: string } | null>(null)
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null)
+  const turnstileRef = useRef<TurnstileInstance | undefined>(undefined)
 
   const { mutate, isPending, isSuccess, error, reset } = useORPCMutation<ContactOutput, Error, ContactInput, unknown>(
     () =>
       orpc.contact.submit.mutationOptions({
         // Retrying a rate-limit or origin rejection can't succeed and would
-        // burn another rate-limit slot; the visitor can resubmit instead.
+        // burn another rate-limit slot; the visitor can resubmit instead. A
+        // retry would also resend the spent Turnstile token, which Cloudflare
+        // rejects as a duplicate, hiding the real error behind "Verification failed".
         retry: false,
+        onSettled: () => {
+          // Turnstile tokens are single-use: get a fresh one after every attempt.
+          if (captchaSiteKey) {
+            turnstileRef.current?.reset()
+            setCaptchaToken(null)
+          }
+        },
         onSuccess: () => {
           submission.current = null
           setValues(EMPTY_VALUES)
@@ -85,7 +111,7 @@ export function ContactForm() {
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (isPending) return
+    if (isPending || (captchaSiteKey && !captchaToken)) return
 
     const parsed = formSchema.safeParse(values)
     if (!parsed.success) {
@@ -105,7 +131,9 @@ export function ContactForm() {
     if (submission.current?.payload !== payload) {
       submission.current = { id: crypto.randomUUID(), payload }
     }
-    mutate({ ...parsed.data, submissionId: submission.current.id })
+    // The token is not part of `payload`: a fresh token on a retry of the same
+    // message must keep the same submissionId.
+    mutate({ ...parsed.data, submissionId: submission.current.id, captchaToken: captchaToken ?? undefined })
   }
 
   function startOver() {
@@ -268,8 +296,22 @@ export function ContactForm() {
         </p>
       ) : null}
 
+      {captchaSiteKey ? (
+        <Turnstile
+          ref={turnstileRef}
+          siteKey={captchaSiteKey}
+          onSuccess={setCaptchaToken}
+          onExpire={() => setCaptchaToken(null)}
+          onError={() => setCaptchaToken(null)}
+          options={{ theme: 'auto' }}
+        />
+      ) : null}
+
       <div>
-        <Button type='submit' disabled={isPending} className='h-11 min-h-[44px] px-6 font-semibold'>
+        <Button
+          type='submit'
+          disabled={isPending || (Boolean(captchaSiteKey) && !captchaToken)}
+          className='h-11 min-h-[44px] px-6 font-semibold'>
           {isPending ? 'Sending…' : 'Send message'}
         </Button>
       </div>

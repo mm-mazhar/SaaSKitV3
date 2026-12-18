@@ -5,6 +5,7 @@ import { publicProcedure } from '../procedures'
 import { contactInputSchema, contactOutputSchema } from '../schemas/contact'
 import { consumeContactRateLimit } from '@/lib/contact/rate-limit'
 import { sendContactMessage } from '@/lib/contact/send-message'
+import { isContactCaptchaEnabled, verifyTurnstileToken } from '@/lib/turnstile'
 
 /**
  * True when the request's Origin header names the same host it was sent to.
@@ -49,6 +50,24 @@ export const contactRouter = {
         throw new ORPCError('SERVICE_UNAVAILABLE', {
           message: 'The contact form is temporarily unavailable. Please email us directly.',
         })
+      }
+
+      // Verify before charging the rate limit, so a bot without a valid token
+      // can't use up a real visitor's allowance.
+      if (isContactCaptchaEnabled()) {
+        if (!input.captchaToken) {
+          throw new ORPCError('BAD_REQUEST', { message: 'Please complete the verification and try again.' })
+        }
+        const verdict = await verifyTurnstileToken(
+          input.captchaToken,
+          process.env.TURNSTILE_CONTACT_SECRET_KEY!.trim(),
+          context.request.ip
+        )
+        if (verdict === 'failed') {
+          throw new ORPCError('BAD_REQUEST', { message: 'Verification failed. Please try again.' })
+        }
+        // 'unavailable' (Cloudflare down or misconfigured) fails open; the
+        // rate limits below still apply.
       }
 
       await consumeContactRateLimit(context.db, context.request.ip, input.email, secret)

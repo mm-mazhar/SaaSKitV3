@@ -15,14 +15,31 @@ The procedure runs these checks in order:
 1. **Same origin.** The request's `Origin` host must equal its `Host`. A missing, unparsable, or different Origin returns `FORBIDDEN`.
 2. **Honeypot.** A visually hidden `website` field. If it has a value, the server returns success without sending anything.
 3. **Configuration.** Without a rate-limit secret, `RESEND_API_KEY`, or `RESEND_FROM`, the procedure returns `SERVICE_UNAVAILABLE`.
-4. **Rate limit** (below). Over the limit returns `TOO_MANY_REQUESTS`.
-5. **Delivery.** A Resend failure returns `SERVICE_UNAVAILABLE` with a generic message. Provider errors are logged server-side and never returned to the visitor.
+4. **Bot check.** When Turnstile is configured, a missing or refused token returns `BAD_REQUEST`. If Cloudflare is unavailable, the message is let through. See below.
+5. **Rate limit** (below). Over the limit returns `TOO_MANY_REQUESTS`.
+6. **Delivery.** A Resend failure returns `SERVICE_UNAVAILABLE` with a generic message. Provider errors are logged server-side and never returned to the visitor.
 
 | Topic | Inbox |
 | --- | --- |
 | General support | `EMAIL_CONTACT` |
 | Privacy request | `EMAIL_PRIVACY` |
 | Terms and billing | `EMAIL_TERMS` |
+
+## Bot check (Cloudflare Turnstile)
+
+The form can show a Cloudflare Turnstile challenge. Our server verifies the token with Cloudflare (`lib/turnstile.ts`) before the rate limit is charged, so a bot without a valid token can't use up a real visitor's allowance.
+
+- **It's a separate widget from sign-in.** Sign-in tokens are verified by Supabase, using the secret saved in Supabase's "Captcha secret" field, and that secret never goes in `.env` or Vercel. The contact form has no Supabase in the loop, so it uses its own widget, and our server holds that widget's secret.
+- **Env vars:** `NEXT_PUBLIC_TURNSTILE_CONTACT_SITE_KEY` (public) and `TURNSTILE_CONTACT_SECRET_KEY` (server-only, never `NEXT_PUBLIC_`).
+- **Both are needed.** The check is on only when both are set. A secret without a site key would block every visitor, because the form could never get a token. With either one missing, the form works without a challenge.
+- **Results:**
+  - A missing token returns "Please complete the verification and try again."
+  - A token Cloudflare refuses (invalid, expired or already used) returns "Verification failed. Please try again."
+  - Neither charges the rate limit or sends anything.
+- **It fails open.** If Cloudflare is down, times out (after 5 s), or rejects our secret (`invalid-input-secret`, `missing-input-secret`, `internal-error`), the message still goes through. The rate limits still apply, and the error codes are logged without the secret.
+- **Tokens are single-use.** The form resets the widget after every attempt, successful or not, and the mutation never auto-retries, since a retry would resend a spent token. The token isn't part of the retry signature, so resending the same message keeps its `submissionId`.
+
+Setup: create a second Turnstile widget in Cloudflare and add `localhost` and your production domain to its hostname list. Then set both env vars in Vercel and redeploy.
 
 ## Limits
 

@@ -24,6 +24,11 @@ vi.mock('@/lib/contact/rate-limit', () => ({
 
 const { contactRouter } = await import('@/lib/orpc/routers/contact')
 
+// Cloudflare siteverify; the bot-check tests set its answer.
+const fetchMock = vi.fn<typeof fetch>()
+const siteverify = (body: unknown, status = 200) =>
+  fetchMock.mockResolvedValue(new Response(JSON.stringify(body), { status }))
+
 const SUBMISSION_ID = '6f1d7c1e-8a4b-4c39-9a51-3f0a8f6c2b11'
 
 function input(overrides: Partial<ContactInput> = {}): ContactInput {
@@ -78,6 +83,11 @@ beforeEach(() => {
   vi.stubEnv('EMAIL_PRIVACY', 'privacy@app.test')
   vi.stubEnv('EMAIL_TERMS', 'terms@app.test')
   vi.stubEnv('PUBLIC_LEGAL_NAME_AS_DBA', 'AppCo')
+  // Bot check off unless a test turns it on.
+  vi.stubEnv('NEXT_PUBLIC_TURNSTILE_CONTACT_SITE_KEY', '')
+  vi.stubEnv('TURNSTILE_CONTACT_SECRET_KEY', '')
+  vi.stubGlobal('fetch', fetchMock)
+  fetchMock.mockReset()
 })
 
 describe('contact.submit delivery', () => {
@@ -198,5 +208,89 @@ describe('contact.submit delivery', () => {
     await expectORPCError(submit(input({ message: 'too short' })), 'BAD_REQUEST')
     expect(consumeMock).not.toHaveBeenCalled()
     expect(sendMock).not.toHaveBeenCalled()
+  })
+})
+
+describe('contact.submit bot check', () => {
+  function enableCaptcha() {
+    vi.stubEnv('NEXT_PUBLIC_TURNSTILE_CONTACT_SITE_KEY', '1x00000000000000000000AA')
+    vi.stubEnv('TURNSTILE_CONTACT_SECRET_KEY', 'contact-widget-secret')
+  }
+
+  it('delivers when Cloudflare accepts the token', async () => {
+    enableCaptcha()
+    siteverify({ success: true })
+
+    await expect(submit(input({ captchaToken: 'good-token' }))).resolves.toEqual({ accepted: true })
+
+    const form = fetchMock.mock.calls[0][1]?.body as URLSearchParams
+    expect(form.get('response')).toBe('good-token')
+    expect(form.get('secret')).toBe('contact-widget-secret')
+    expect(form.get('remoteip')).toBe('203.0.113.7')
+    expect(consumeMock).toHaveBeenCalledTimes(1)
+    expect(sendMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('rejects a missing token without calling Cloudflare, charging the limit, or sending', async () => {
+    enableCaptcha()
+
+    await expectORPCError(submit(input()), 'BAD_REQUEST', 'Please complete the verification and try again.')
+
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(consumeMock).not.toHaveBeenCalled()
+    expect(sendMock).not.toHaveBeenCalled()
+  })
+
+  it.each(['invalid-input-response', 'timeout-or-duplicate'])(
+    'rejects a token Cloudflare refuses (%s) without charging the limit or sending',
+    async (code) => {
+      enableCaptcha()
+      siteverify({ success: false, 'error-codes': [code] })
+
+      await expectORPCError(
+        submit(input({ captchaToken: 'bad-token' })),
+        'BAD_REQUEST',
+        'Verification failed. Please try again.'
+      )
+
+      expect(consumeMock).not.toHaveBeenCalled()
+      expect(sendMock).not.toHaveBeenCalled()
+    }
+  )
+
+  it.each([
+    ['is down', () => fetchMock.mockRejectedValue(new TypeError('fetch failed'))],
+    ['returns 503', () => siteverify({}, 503)],
+    ['rejects our secret', () => siteverify({ success: false, 'error-codes': ['invalid-input-secret'] })],
+  ])('still delivers when Cloudflare %s, with the rate limit applied', async (_label, arrange) => {
+    enableCaptcha()
+    arrange()
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+
+    await expect(submit(input({ captchaToken: 'any-token' }))).resolves.toEqual({ accepted: true })
+    expect(consumeMock).toHaveBeenCalledTimes(1)
+    expect(sendMock).toHaveBeenCalledTimes(1)
+  })
+
+  it.each([
+    ['nothing set', {}],
+    ['only the site key', { NEXT_PUBLIC_TURNSTILE_CONTACT_SITE_KEY: 'site' }],
+    ['only the secret', { TURNSTILE_CONTACT_SECRET_KEY: 'secret' }],
+  ])('needs no token and calls no Cloudflare when %s', async (_label, env) => {
+    for (const [name, value] of Object.entries(env)) vi.stubEnv(name, value)
+
+    await expect(submit(input())).resolves.toEqual({ accepted: true })
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(sendMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('returns on the honeypot before any Cloudflare call', async () => {
+    enableCaptcha()
+
+    await expect(submit(input({ website: 'https://spam.test', captchaToken: 'tok' }))).resolves.toEqual({
+      accepted: true,
+    })
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(consumeMock).not.toHaveBeenCalled()
   })
 })

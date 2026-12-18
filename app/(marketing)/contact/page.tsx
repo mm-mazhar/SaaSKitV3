@@ -12,6 +12,7 @@ import {
 import { formatCompanyAddress, getCompanyDetails } from '@/lib/company'
 import { APP_OFFICE_ADDRESS, APP_PHONE_1, APP_PHONE_2 } from '@/lib/constants'
 import { CONTACT_TOPICS } from '@/lib/orpc/schemas/contact'
+import { isContactCaptchaEnabled } from '@/lib/turnstile'
 import { cn } from '@/lib/utils'
 import { Mail, MapPin, Phone, type LucideIcon } from 'lucide-react'
 import * as React from 'react'
@@ -115,7 +116,11 @@ export default function ContactPage() {
         />
         <div className='mt-10 md:grid md:grid-cols-12 md:gap-6'>
           <div className='md:col-span-9 md:col-start-4'>
-            <ContactForm />
+            <ContactForm
+              captchaSiteKey={
+                isContactCaptchaEnabled() ? process.env.NEXT_PUBLIC_TURNSTILE_CONTACT_SITE_KEY?.trim() : undefined
+              }
+            />
           </div>
         </div>
       </section>
