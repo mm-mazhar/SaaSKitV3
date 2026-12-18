@@ -3,6 +3,7 @@
 
 import { describe, it, expect } from 'vitest'
 import fc from 'fast-check'
+import { Prisma } from '@prisma/client'
 import { mapDomainError } from '@/lib/orpc/server'
 
 describe('Server Procedure Builder Properties', () => {
@@ -144,6 +145,17 @@ describe('Server Procedure Builder Properties', () => {
         }),
         { numRuns: 100 }
       )
+    })
+
+    it('never maps Prisma errors, so their messages stay out of client responses', () => {
+      // P2025's real message contains "not found", which would otherwise map to
+      // NOT_FOUND and forward the model and operation names to the client.
+      const error = new Prisma.PrismaClientKnownRequestError(
+        "An operation failed because it depends on one or more records that were required but not found. No 'Workspace' record was found for an update.",
+        { code: 'P2025', clientVersion: Prisma.prismaVersion.client }
+      )
+
+      expect(mapDomainError(error)).toBeNull()
     })
   })
 })

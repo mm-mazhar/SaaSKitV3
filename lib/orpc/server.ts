@@ -1,6 +1,7 @@
 // lib/orpc/server.ts
 
 import { ORPCError, os } from '@orpc/server'
+import { isPrismaError } from '@/lib/prisma-error'
 import type { ORPCContext } from './context'
 
 /**
@@ -25,6 +26,9 @@ const ERROR_MAPPINGS: Array<{ pattern: string; code: ORPCErrorCode }> = [
  * @returns The mapped ORPCError code or null if no mapping found
  */
 export function mapDomainError(error: Error): ORPCErrorCode | null {
+  // Unmapped errors become oRPC's generic INTERNAL_SERVER_ERROR.
+  if (isPrismaError(error)) return null
+
   const message = error.message
   for (const mapping of ERROR_MAPPINGS) {
     if (message.includes(mapping.pattern)) {

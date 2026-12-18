@@ -6,6 +6,7 @@ import { InvitationService } from '@/lib/services/invitation-service'
 import { WorkspaceAccessService } from '@/lib/services/workspace-access-service'
 import { protectedProcedure, adminProcedure, ownerProcedure } from '../procedures'
 import { ORPCError } from '../server'
+import { isPrismaError } from '@/lib/prisma-error'
 import { CHECK_DISPOSABLE_EMAILS, PLAN_IDS, PRICING_PLANS, ROLES } from '@/lib/constants'
 import { ANALYTICS_EVENTS } from '@/lib/analytics/events'
 import { planTitleFor } from '@/lib/analytics/plan-change'
@@ -103,7 +104,7 @@ export const organizationRouter = {
       try {
         return await OrganizationService.renameDefaultPrefix(context.orgId, context.user.id, input.name)
       } catch (error) {
-        if (error instanceof Error) {
+        if (error instanceof Error && !isPrismaError(error)) {
           if (error.message.includes('Forbidden')) {
             throw new ORPCError('FORBIDDEN', { message: 'You do not have permission to rename this organization.' })
           }
@@ -294,7 +295,7 @@ export const organizationRouter = {
           input.targetUserId
         )
       } catch (error) {
-        if (error instanceof Error) {
+        if (error instanceof Error && !isPrismaError(error)) {
           if (error.message.includes('Forbidden')) {
             throw new ORPCError('FORBIDDEN', { message: error.message })
           }
@@ -332,7 +333,7 @@ export const organizationRouter = {
         )
         return { success: true }
       } catch (error) {
-        if (error instanceof Error) {
+        if (error instanceof Error && !isPrismaError(error)) {
           if (error.message.includes('Forbidden') || error.message.includes('only grant')) {
             throw new ORPCError('FORBIDDEN', { message: error.message })
           }

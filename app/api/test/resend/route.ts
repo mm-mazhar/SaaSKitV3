@@ -11,7 +11,17 @@
 
 import { sendBasicEmail } from '@/app/lib/email'
 
+// Unauthenticated and sends arbitrary HTML to any address, so it must not
+// exist in production. A 404 does not advertise that the route is there.
+const IS_PRODUCTION = process.env.NODE_ENV === 'production'
+
+function notFound() {
+  return new Response(null, { status: 404 })
+}
+
 export async function GET(req: Request) {
+  if (IS_PRODUCTION) return notFound()
+
   const url = new URL(req.url)
   const to = url.searchParams.get('to') || process.env.SUPPORT_EMAIL || process.env.APP_EMAIL || ''
   if (!to) {
@@ -39,6 +49,8 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
+  if (IS_PRODUCTION) return notFound()
+
   try {
     const body = await req.json()
     const to = body?.to || process.env.SUPPORT_EMAIL || process.env.APP_EMAIL || ''

@@ -5,6 +5,7 @@
 'use server'
 
 import { createClient } from '@/app/lib/supabase/server'
+import { isPrismaError } from '@/lib/prisma-error'
 import { InvitationService } from '@/lib/services/invitation-service'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
@@ -29,7 +30,10 @@ export async function acceptInviteAction(token: string) {
     console.log('[Invite Action] Invite accepted. Redirecting.')
   } catch (error) {
     console.error('[Invite Action] Failed:', error)
-    return { error: error instanceof Error ? error.message : 'Failed to accept invite' }
+    // Domain errors ("Invite has expired.") are written for the visitor; a
+    // database error's message is not and stays in the log above.
+    const message = error instanceof Error && !isPrismaError(error) ? error.message : 'Failed to accept invite'
+    return { error: message }
   }
 
   redirect('/dashboard')

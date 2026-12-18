@@ -4,6 +4,7 @@ import * as z from 'zod'
 import { WorkspaceService } from '@/lib/services/workspace-service'
 import { orgProcedure, adminProcedure } from '../procedures'
 import { ORPCError } from '../server'
+import { isPrismaError } from '@/lib/prisma-error'
 
 /**
  * Workspace name validation schema
@@ -125,7 +126,7 @@ export const workspaceRouter = {
           { name: input.name }
         )
       } catch (error) {
-        if (error instanceof Error && error.message.includes('not found')) {
+        if (error instanceof Error && !isPrismaError(error) && error.message.includes('not found')) {
           throw new ORPCError('NOT_FOUND', { message: error.message })
         }
         throw error
@@ -148,7 +149,7 @@ export const workspaceRouter = {
       try {
         return await WorkspaceService.deleteWorkspace(context.user.id, input.workspaceId)
       } catch (error) {
-        if (error instanceof Error && error.message.includes('not found')) {
+        if (error instanceof Error && !isPrismaError(error) && error.message.includes('not found')) {
           throw new ORPCError('NOT_FOUND', { message: error.message })
         }
         throw error
