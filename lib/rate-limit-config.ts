@@ -44,3 +44,25 @@ export function getSignInLimits() {
     windowMs: envInt('SIGNIN_LIMIT_WINDOW_MINUTES', 15) * 60 * 1000,
   }
 }
+
+/**
+ * Boolean switch from env: true/1 or false/0, case-insensitive. Anything else
+ * logs an error and uses the fallback, so a typo never silently flips a guard.
+ */
+export function envFlag(name: string, fallback: boolean): boolean {
+  const raw = process.env[name]?.trim().toLowerCase()
+  if (!raw) return fallback
+  if (raw === 'true' || raw === '1') return true
+  if (raw === 'false' || raw === '0') return false
+  console.error(`[config] ${name}="${raw}" is not true/false/1/0; using ${fallback}`)
+  return fallback
+}
+
+/** New accounts per network per day, enforced in the Supabase Before User Created hook. */
+export function signUpLimit() {
+  return {
+    enabled: envFlag('SIGNUP_IP_LIMIT_ENABLED', true),
+    max: envInt('SIGNUP_LIMIT_PER_IP_PER_DAY', 10),
+    windowMs: 24 * 60 * 60 * 1000,
+  }
+}

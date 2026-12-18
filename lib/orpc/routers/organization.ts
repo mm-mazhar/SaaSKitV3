@@ -6,12 +6,13 @@ import { InvitationService } from '@/lib/services/invitation-service'
 import { WorkspaceAccessService } from '@/lib/services/workspace-access-service'
 import { protectedProcedure, adminProcedure, ownerProcedure } from '../procedures'
 import { ORPCError } from '../server'
-import { PLAN_IDS, PRICING_PLANS, ROLES } from '@/lib/constants'
+import { CHECK_DISPOSABLE_EMAILS, PLAN_IDS, PRICING_PLANS, ROLES } from '@/lib/constants'
 import { ANALYTICS_EVENTS } from '@/lib/analytics/events'
 import { planTitleFor } from '@/lib/analytics/plan-change'
 import { captureServer, flushAnalyticsAfterResponse } from '@/lib/analytics/posthog-server'
 import { sendInviteEmail, sendCancellationEmail } from '@/app/lib/email'
-import { isDisposableEmail } from '@/lib/email-validator'
+import { screenEmail } from '@/lib/email-screening'
+import { EMAIL_SCREENING_MESSAGES } from '@/lib/signup-messages'
 import { getFallbackMembership } from '@/lib/auth/guards'
 import { consumeRateLimit, getRateLimitSecret, refundRateLimit } from '@/lib/rate-limit'
 import { getInviteLimits } from '@/lib/rate-limit-config'
@@ -370,12 +371,20 @@ export const organizationRouter = {
     .handler(async ({ input, context }) => {
       console.log('🚀 inviteMember handler called with:', input)
       
-      // Check for disposable email
-      if (isDisposableEmail(input.email)) {
-        throw new ORPCError('BAD_REQUEST', { 
-          message: 'Disposable emails cannot be invited to organizations. Please use a permanent email address.' 
-        })
+      // Screen the address before the rate limit, so a rejected address does
+      // not spend the inviter's attempt.
+      if (CHECK_DISPOSABLE_EMAILS) {
+        const screening = await screenEmail(input.email, context.db)
+        if (!screening.ok) {
+          throw new ORPCError('BAD_REQUEST', {
+            message:
+              screening.reason === 'disposable'
+                ? 'Disposable emails cannot be invited to organizations. Please use a permanent email address.'
+                : EMAIL_SCREENING_MESSAGES[screening.reason],
+          })
+        }
       }
+
       
       // Invites per inviter per organization (default 1 per minute, see
       // getInviteLimits), held in Postgres so it applies across serverless instances. Fails closed: invites send

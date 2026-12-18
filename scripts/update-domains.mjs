@@ -1,43 +1,74 @@
 // scripts/update-domains.mjs
+//
+// Refreshes lib/data/disposable-domains.json from the disposable/disposable-email-domains
+// project. Runs as `prebuild`, so every deploy picks up the latest list.
+//
+// Uses the generic list, NOT the "strict" one (which also lists outlook.com,
+// hotmail.com and similar). A failed or suspicious download never breaks the
+// build: the committed copy is kept and the script exits 0. It exits 1 only
+// when there is no usable list at all.
 
 import fs from 'node:fs/promises'
-import https from 'node:https'
 import path from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { validateDomainList } from './lib/validate-domain-list.mjs'
 
-const DOMAINS_URL = 'https://raw.githubusercontent.com/disposable/disposable-email-domains/master/domains.json'
-const OUTPUT_DIR = path.resolve('lib', 'data')
-const OUTPUT_FILE = path.join(OUTPUT_DIR, 'disposable-domains.json')
+export const DOMAINS_URL = 'https://raw.githubusercontent.com/disposable/disposable-email-domains/master/domains.json'
+const TIMEOUT_MS = 30_000
 
-function fetchJson(url) {
-  return new Promise((resolve, reject) => {
-    https
-      .get(url, (res) => {
-        if (res.statusCode && res.statusCode >= 400) {
-          reject(new Error(`Request failed with status ${res.statusCode}`))
-          return
-        }
-        const chunks = []
-        res.on('data', (chunk) => chunks.push(chunk))
-        res.on('end', () => {
-          const body = Buffer.concat(chunks).toString('utf8')
-          resolve(body)
-        })
-      })
-      .on('error', reject)
-  })
-}
+/**
+ * @param {{ outputFile?: string, fetchImpl?: typeof fetch, log?: Pick<Console, 'log' | 'warn' | 'error'> }} [options]
+ * @returns {Promise<number>} Process exit code.
+ */
+export async function updateDomains({
+  outputFile = path.resolve('lib', 'data', 'disposable-domains.json'),
+  fetchImpl = fetch,
+  log = console,
+} = {}) {
+  const committedCount = await countCommitted(outputFile)
 
-async function main() {
   try {
-    const body = await fetchJson(DOMAINS_URL)
-    await fs.mkdir(OUTPUT_DIR, { recursive: true })
-    await fs.writeFile(OUTPUT_FILE, body, 'utf8')
-    console.log('✅ Disposable domains list updated!')
+    const response = await fetchImpl(DOMAINS_URL, { signal: AbortSignal.timeout(TIMEOUT_MS) })
+    if (!response.ok) throw new Error(`download failed with status ${response.status}`)
+
+    const body = await response.text()
+    const result = validateDomainList(JSON.parse(body), committedCount)
+    if (!result.ok) throw new Error(result.error)
+
+    // Keep upstream's bytes so the committed file diffs cleanly against it.
+    // Write beside the target, then rename: a crash never leaves a half-written list.
+    const tempFile = `${outputFile}.${process.pid}.tmp`
+    await fs.mkdir(path.dirname(outputFile), { recursive: true })
+    await fs.writeFile(tempFile, body, 'utf8')
+    await fs.rename(tempFile, outputFile)
+    log.log(`Disposable domains list updated (${result.domains.length} entries).`)
+    return 0
   } catch (error) {
-    console.error('Failed to update disposable domains list:', error)
-    process.exit(1)
+    const reason = error instanceof Error ? error.message : String(error)
+    if (committedCount > 0) {
+      log.warn(`Could not refresh the disposable domains list (${reason}); keeping the committed copy (${committedCount} entries).`)
+      return 0
+    }
+    log.error(`Could not refresh the disposable domains list (${reason}) and no usable copy exists at ${outputFile}.`)
+    return 1
   }
 }
 
-main()
+/**
+ * Entries in the list on disk, or 0 when it is missing or unreadable.
+ *
+ * @param {string} file
+ * @returns {Promise<number>}
+ */
+async function countCommitted(file) {
+  try {
+    const list = JSON.parse(await fs.readFile(file, 'utf8'))
+    return Array.isArray(list) ? list.length : 0
+  } catch {
+    return 0
+  }
+}
 
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  process.exitCode = await updateDomains()
+}

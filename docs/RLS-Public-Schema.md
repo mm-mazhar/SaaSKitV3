@@ -16,6 +16,7 @@ ALTER TABLE "ContactRateLimit" ENABLE ROW LEVEL SECURITY;
 -- Shared invite/sign-in rate-limit counters. Also server-only, no client policies
 -- (see docs/rate-limiting.md).
 ALTER TABLE "RateLimit" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "EmailDomainVerdict" ENABLE ROW LEVEL SECURITY;
 
 -- ========================================================
 -- USER TABLE
@@ -253,4 +254,5 @@ CREATE POLICY "Service role has full access" ON "Workspace" FOR ALL USING (auth.
 CREATE POLICY "Service role has full access" ON "OrganizationInvite" FOR ALL USING (auth.role() = 'service_role');
 CREATE POLICY "Service role has full access" ON "ContactRateLimit" FOR ALL USING (auth.role() = 'service_role');
 CREATE POLICY "Service role has full access" ON "RateLimit" FOR ALL USING (auth.role() = 'service_role');
+CREATE POLICY "Service role has full access" ON "EmailDomainVerdict" FOR ALL USING (auth.role() = 'service_role');
 CREATE POLICY "Service role has full access" ON "Subscription" FOR ALL USING (auth.role() = 'service_role');

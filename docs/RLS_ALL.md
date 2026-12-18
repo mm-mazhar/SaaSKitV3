@@ -20,6 +20,8 @@ ALTER TABLE public."ContactRateLimit" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."ContactRateLimit" FORCE ROW LEVEL SECURITY;
 ALTER TABLE public."RateLimit" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."RateLimit" FORCE ROW LEVEL SECURITY;
+ALTER TABLE public."EmailDomainVerdict" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."EmailDomainVerdict" FORCE ROW LEVEL SECURITY;
 
 --  ───────────────────────────────────────────────────────────────
 -- ─── 2. SERVICE ROLE BYPASS ───
@@ -41,6 +43,7 @@ SELECT public.define_service_role_policy('WorkspaceMember');
 SELECT public.define_service_role_policy('OrganizationInvite');
 SELECT public.define_service_role_policy('ContactRateLimit');
 SELECT public.define_service_role_policy('RateLimit');
+SELECT public.define_service_role_policy('EmailDomainVerdict');
 
 --  ───────────────────────────────────────────────────────────────
 -- ─── 3. USER TABLE ───

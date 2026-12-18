@@ -19,6 +19,7 @@
     "test:integration": "vitest --run tests/integration",
     "test:integration:watch": "vitest tests/integration",
     "test:contact": "vitest --run --config tests/contact/vitest.config.ts",
+    "test:email-screening": "vitest --run --config tests/email-screening/vitest.config.ts",
     "test:coverage": "vitest --run --coverage",
     "type-check": "tsc --noEmit"
   },
@@ -63,6 +64,7 @@
     "react-intersection-observer": "^9.13.0",
     "react-use-measure": "^2.1.7",
     "resend": "^6.28.1",
+    "standardwebhooks": "^1.1.1",
     "stripe": "^22.6.2",
     "tailwind-merge": "^3.7.0",
     "three": "^0.186.1",

@@ -3,35 +3,41 @@
 'use server'
 
 import prisma from '@/app/lib/db'
-import { isDisposableEmail } from '@/lib/email-validator'
 import { CHECK_DISPOSABLE_EMAILS } from '@/lib/constants'
+import { screenEmail } from '@/lib/email-screening'
+import { ipBucket } from '@/lib/ip-bucket'
 import { consumeRateLimit, getRateLimitSecret } from '@/lib/rate-limit'
 import { getSignInLimits } from '@/lib/rate-limit-config'
 import { getClientIp } from '@/lib/request-ip'
+import { EMAIL_SCREENING_MESSAGES } from '@/lib/signup-messages'
 import { headers } from 'next/headers'
 
 /**
  * Pre-flight check the email sign-in form runs before it asks Supabase for a
- * magic link: rejects disposable addresses, then applies sign-in rate limits.
+ * magic link: applies sign-in rate limits, then screens the address.
  *
- * This runs before the browser calls Supabase, so someone calling Supabase
- * directly skips it. CAPTCHA (Turnstile) and Supabase's own auth rate limits
- * cover that path; this limit only stops abuse through our own form.
+ * The rate limit runs first so a flood of requests cannot buy unlimited DNS
+ * and third-party lookups. This runs before the browser calls Supabase, so
+ * someone calling Supabase directly skips it; the Before User Created hook
+ * (app/api/auth/hooks/before-user-created) screens new accounts on that path.
  */
 export async function validateEmail(email: string) {
-  if (CHECK_DISPOSABLE_EMAILS && isDisposableEmail(email)) {
-    return {
-      valid: false,
-      message: 'Please use a permanent email address (e.g., Gmail, Outlook, or work email).',
-    }
-  }
-
   const retryAfterSeconds = await checkSignInRateLimit(email)
   if (retryAfterSeconds !== null) {
     const minutes = Math.ceil(retryAfterSeconds / 60)
     return {
       valid: false,
       message: `Too many sign-in attempts. Please try again in ${minutes} minute${minutes === 1 ? '' : 's'}.`,
+    }
+  }
+
+  if (CHECK_DISPOSABLE_EMAILS) {
+    try {
+      const screening = await screenEmail(email, prisma)
+      if (!screening.ok) return { valid: false, message: EMAIL_SCREENING_MESSAGES[screening.reason] }
+    } catch (error) {
+      // Fail open: the hook screens again when the account is created.
+      console.error('[auth-check] Email screening failed; allowing the attempt:', error)
     }
   }
 
@@ -51,7 +57,7 @@ async function checkSignInRateLimit(email: string): Promise<number | null> {
   }
 
   try {
-    const ip = getClientIp(await headers())
+    const ip = ipBucket(getClientIp(await headers()))
     // The IP cap is roomy because offices and mobile carriers put many people
     // behind one address; the per-email cap is what stops hammering one inbox.
     const { perEmail, perIp, windowMs } = getSignInLimits()

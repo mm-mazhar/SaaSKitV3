@@ -65,6 +65,10 @@ vi.mock('@/lib/rate-limit', () => ({
   refundRateLimit: vi.fn(async () => {}),
 }))
 
+// Email screening does DNS lookups; it is covered by tests/email-screening.
+// Here every invitee address passes.
+vi.mock('@/lib/email-screening', () => ({ screenEmail: vi.fn(async () => ({ ok: true })) }))
+
 vi.mock('@/app/lib/email', () => ({
   sendInviteEmail: vi.fn(async () => {}),
   sendCancellationEmail: vi.fn(async () => {}),

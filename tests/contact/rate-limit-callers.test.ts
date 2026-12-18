@@ -14,6 +14,9 @@ const limiter = vi.hoisted(() => ({
 }))
 vi.mock('@/lib/rate-limit', () => limiter)
 
+const screening = vi.hoisted(() => ({ screenEmail: vi.fn() }))
+vi.mock('@/lib/email-screening', () => screening)
+
 const prismaMock = vi.hoisted(() => ({}))
 vi.mock('@/app/lib/db', () => ({ default: prismaMock }))
 
@@ -70,6 +73,7 @@ beforeEach(() => {
   limiter.refundRateLimit.mockResolvedValue(undefined)
   createInvite.mockResolvedValue({ id: 'invite-1', token: 't', workspaceIds: [], expiresAt: new Date(), organization: { name: 'Acme' }, inviter: { name: 'Owner' } })
   requestHeaders.value = new Headers()
+  screening.screenEmail.mockResolvedValue({ ok: true })
 })
 
 describe('inviteMember rate limit', () => {
@@ -128,11 +132,36 @@ describe('inviteMember rate limit', () => {
 })
 
 describe('validateEmail sign-in rate limit', () => {
-  it('checks disposable addresses before charging the limit', async () => {
+  it('charges the limit before screening, so a flood cannot buy lookups', async () => {
+    screening.screenEmail.mockResolvedValue({ ok: false, reason: 'disposable' })
+
     const result = await validateEmail('someone@mailinator.com')
 
-    expect(result.valid).toBe(false)
-    expect(limiter.consumeRateLimit).not.toHaveBeenCalled()
+    expect(result).toEqual({
+      valid: false,
+      message: 'Please use a permanent email address (e.g., Gmail, Outlook, or work email).',
+    })
+    expect(limiter.consumeRateLimit).toHaveBeenCalledTimes(2)
+    expect(limiter.consumeRateLimit.mock.invocationCallOrder[1]).toBeLessThan(
+      screening.screenEmail.mock.invocationCallOrder[0]
+    )
+  })
+
+  it('does not screen once the limit is hit', async () => {
+    limiter.consumeRateLimit.mockResolvedValue({ allowed: false, retryAfterSeconds: 60 })
+
+    await validateEmail('someone@mailinator.com')
+
+    expect(screening.screenEmail).not.toHaveBeenCalled()
+  })
+
+  it('buckets an IPv6 client by its /64', async () => {
+    vi.stubEnv('VERCEL', '1')
+    requestHeaders.value = new Headers({ 'x-forwarded-for': '2001:db8:1:2:aaaa::1' })
+
+    await validateEmail('ada@example.com')
+
+    expect(limiter.consumeRateLimit.mock.calls[0][1].key).toBe('signin-ip:2001:db8:1:2::/64')
   })
 
   it('charges the IP and the normalized email per 15 minutes', async () => {
@@ -194,5 +223,58 @@ describe('validateEmail sign-in rate limit', () => {
     limiter.consumeRateLimit.mockRejectedValue(new Error('connection refused'))
 
     await expect(validateEmail('ada@example.com')).resolves.toEqual({ valid: true })
+  })
+})
+
+describe('validateEmail screening', () => {
+  it.each([
+    ['invalid', 'Enter a valid email address.'],
+    ['no_mail_servers', 'That email domain doesn’t appear to receive mail. Please check the address for typos.'],
+  ] as const)('rejects %s addresses with the shared message', async (reason, message) => {
+    screening.screenEmail.mockResolvedValue({ ok: false, reason })
+
+    await expect(validateEmail('ada@example.com')).resolves.toEqual({ valid: false, message })
+  })
+
+  it('screens with known-user lookup on, against the app database', async () => {
+    await expect(validateEmail('ada@example.com')).resolves.toEqual({ valid: true })
+    expect(screening.screenEmail).toHaveBeenCalledWith('ada@example.com', prismaMock)
+  })
+
+  it('fails open when screening throws', async () => {
+    screening.screenEmail.mockRejectedValue(new Error('db down'))
+
+    await expect(validateEmail('ada@example.com')).resolves.toEqual({ valid: true })
+  })
+})
+
+describe('inviteMember screening', () => {
+  it('rejects a disposable address with the invite message, without spending an attempt', async () => {
+    screening.screenEmail.mockResolvedValue({ ok: false, reason: 'disposable' })
+
+    const error = await rejection(call(organizationRouter.inviteMember, INVITE_INPUT, { context: inviteContext() }))
+
+    expect(error.code).toBe('BAD_REQUEST')
+    expect(error.message).toBe('Disposable emails cannot be invited to organizations. Please use a permanent email address.')
+    expect(limiter.consumeRateLimit).not.toHaveBeenCalled()
+    expect(createInvite).not.toHaveBeenCalled()
+  })
+
+  it('rejects a domain without mail servers with the shared message', async () => {
+    screening.screenEmail.mockResolvedValue({ ok: false, reason: 'no_mail_servers' })
+
+    const error = await rejection(call(organizationRouter.inviteMember, INVITE_INPUT, { context: inviteContext() }))
+
+    expect(error.message).toBe('That email domain doesn’t appear to receive mail. Please check the address for typos.')
+    expect(limiter.consumeRateLimit).not.toHaveBeenCalled()
+  })
+
+  it('screens before charging the invite limit', async () => {
+    await call(organizationRouter.inviteMember, INVITE_INPUT, { context: inviteContext() })
+
+    expect(screening.screenEmail).toHaveBeenCalledWith('teammate@example.com', prismaMock)
+    expect(screening.screenEmail.mock.invocationCallOrder[0]).toBeLessThan(
+      limiter.consumeRateLimit.mock.invocationCallOrder[0]
+    )
   })
 })

@@ -29,6 +29,9 @@ import { Label } from '@/components/ui/label'
 import { useToast } from '@/components/ToastProvider'
 import { orpc } from '@/lib/orpc/client'
 import { useORPCMutation } from '@/hooks/use-orpc-mutation'
+import { EMAIL_SCREENING_MESSAGES } from '@/lib/signup-messages'
+
+const SCREENING_MESSAGES = new Set<string>(Object.values(EMAIL_SCREENING_MESSAGES))
 
 type InviteWorkspaceOption = { id: string; name: string; slug: string }
 
@@ -81,14 +84,16 @@ export function InviteMemberDialog({
       },
       onError: (err: { code: string; message: string }) => {
         const isRateLimited = err.code === 'PRECONDITION_FAILED'
-        const isDisposableEmail = err.code === 'BAD_REQUEST' && err.message.includes('Disposable emails')
+        const isRejectedEmail =
+          err.code === 'BAD_REQUEST' &&
+          (err.message.includes('Disposable emails') || SCREENING_MESSAGES.has(err.message))
 
-        // Only unexpected errors are logged and toasted (not rate limiting or disposable email validation)
-        if (!isRateLimited && !isDisposableEmail) {
+        // Only unexpected errors are logged and toasted (not rate limiting or email screening)
+        if (!isRateLimited && !isRejectedEmail) {
           console.error('Invite mutation error:', err)
           show({ title: 'Error', description: err.message, variant: 'error' })
         }
-        // Rate limiting and disposable email errors will only show inline in the dialog
+        // Rate limiting and email screening errors only show inline in the dialog
       },
     })
   )

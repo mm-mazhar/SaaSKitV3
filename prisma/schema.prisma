@@ -197,3 +197,12 @@ model RateLimit {
 
   @@index([expiresAt])
 }
+
+/// Cached third-party disposable-domain verdicts (lib/email-screening.ts), 24 h TTL.
+model EmailDomainVerdict {
+  domain     String   @id
+  disposable Boolean
+  expiresAt  DateTime
+
+  @@index([expiresAt])
+}
