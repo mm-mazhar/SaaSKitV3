@@ -8,8 +8,10 @@ import { headers } from 'next/headers'
 export async function GET() {
   const h = await headers()
   const auth = h.get('authorization') || ''
-  const secret = process.env.CRON_SECRET || ''
-  if (secret && auth !== `Bearer ${secret}`) {
+  // Fail closed: without a configured secret anyone could trigger reminder
+  // emails and read back the recipient addresses in the response.
+  const secret = process.env.CRON_SECRET
+  if (!secret || auth !== `Bearer ${secret}`) {
     return new Response('Unauthorized', { status: 401 })
   }
   const now = Math.floor(Date.now() / 1000)

@@ -753,6 +753,8 @@ Set:
 CRON_SECRET=your-generated-secret
 ```
 
+Both endpoints return `401` when `CRON_SECRET` is unset, so set it locally too.
+
 #### 8.1 Local Testing
 
 Notifications:

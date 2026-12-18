@@ -8,8 +8,9 @@ export async function GET() {
   const h = await headers()
   const auth = h.get('authorization') || ''
   
-  const secret = process.env.CRON_SECRET || ''
-  if (secret && auth !== `Bearer ${secret}`) {
+  // Fail closed: without a configured secret anyone could trigger the cleanup.
+  const secret = process.env.CRON_SECRET
+  if (!secret || auth !== `Bearer ${secret}`) {
     return new Response('Unauthorized', { status: 401 })
   }
 
@@ -30,7 +31,9 @@ export async function GET() {
 
   } catch (error: unknown) {
     console.error('Cron job failed:', error)
-    const message = error instanceof Error ? error.message : String(error)
-    return new Response(JSON.stringify({ error: message }), { status: 500 })
+    return new Response(JSON.stringify({ error: 'Cron job failed' }), {
+      status: 500,
+      headers: { 'Content-Type': 'application/json' },
+    })
   }
 }
