@@ -1,10 +1,11 @@
-// scripts/verify-signup-hook.mjs
+// tests/scripts/verify-signup-hook.ts
 //
 // Checks the Supabase "Before User Created" hook against a live deployment.
 // See docs/email-screening.md ("Checking the live hook").
 //
-//   node scripts/verify-signup-hook.mjs \
-//     --app-url https://example.com --supabase-url https://xyz.supabase.co
+//   pnpm verify:signup-hook --app-url https://example.com --supabase-url https://xyz.supabase.co
+//
+// Not a test file (no .test.ts suffix), so vitest never runs it.
 //
 // The anon key is read from SUPABASE_ANON_KEY (or NEXT_PUBLIC_SUPABASE_ANON_KEY /
 // NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY). Keys are never printed.
@@ -17,47 +18,47 @@
 
 import { randomBytes } from 'node:crypto'
 import { pathToFileURL } from 'node:url'
+import { EMAIL_SCREENING_MESSAGES, SIGNUP_CAP_MESSAGE } from '../../lib/signup-messages'
 
-/** Must match EMAIL_SCREENING_MESSAGES.disposable in lib/signup-messages.ts (a test enforces it). */
-export const DISPOSABLE_MESSAGE = 'Please use a permanent email address (e.g., Gmail, Outlook, or work email).'
+export const DISPOSABLE_MESSAGE = EMAIL_SCREENING_MESSAGES.disposable
 
 const HOOK_PATH = '/api/auth/hooks/before-user-created'
 const TIMEOUT_MS = 15_000
 
-/**
- * @typedef {{ name: string, status: 'PASS' | 'FAIL' | 'SKIP', detail: string, next?: string }} CheckResult
- * @typedef {{
- *   appUrl: string,
- *   supabaseUrl: string,
- *   anonKey: string,
- *   createRealUser?: boolean,
- *   realUserEmail?: string,
- *   captchaToken?: string,
- *   fetchImpl?: typeof fetch,
- * }} CheckOptions
- */
+export interface CheckResult {
+  name: string
+  status: 'PASS' | 'FAIL' | 'SKIP'
+  detail: string
+  next?: string
+}
+
+export interface CheckOptions {
+  appUrl: string
+  supabaseUrl: string
+  anonKey: string
+  createRealUser?: boolean
+  realUserEmail?: string
+  captchaToken?: string
+  fetchImpl?: typeof fetch
+}
 
 /**
  * Runs every check and returns one result each. Never throws for a network
  * failure: that is reported as a FAIL with a hint.
- *
- * @param {CheckOptions} options
- * @returns {Promise<CheckResult[]>}
  */
-export async function runChecks(options) {
+export async function runChecks(options: CheckOptions): Promise<CheckResult[]> {
   return [
     await checkUnsignedRequest(options),
     await checkDisposableSignUp(options),
     options.createRealUser
       ? await checkRealSignUp(options)
-      : { name: 'Trusted-domain sign-up', status: 'SKIP', detail: 'Pass --create-real-user to run it (creates a real user).' },
+      : { name: 'Trusted-domain sign-up', status: 'SKIP' as const, detail: 'Pass --create-real-user to run it (creates a real user).' },
   ]
 }
 
-/** @param {CheckOptions} options @returns {Promise<CheckResult>} */
-async function checkUnsignedRequest({ appUrl, fetchImpl = fetch }) {
+async function checkUnsignedRequest({ appUrl, fetchImpl = fetch }: CheckOptions): Promise<CheckResult> {
   const name = 'Hook endpoint refuses unsigned requests'
-  let response
+  let response: Response
   try {
     response = await fetchImpl(new URL(HOOK_PATH, appUrl), {
       method: 'POST',
@@ -83,8 +84,7 @@ async function checkUnsignedRequest({ appUrl, fetchImpl = fetch }) {
   return fail(name, `got ${response.status}`, 'Expected 401 for a request with no signature. Check the route in app/api/auth/hooks/before-user-created.')
 }
 
-/** @param {CheckOptions} options @returns {Promise<CheckResult>} */
-async function checkDisposableSignUp(options) {
+async function checkDisposableSignUp(options: CheckOptions): Promise<CheckResult> {
   const name = 'Supabase refuses a disposable address with our message'
   const email = `hook-check-${randomBytes(6).toString('hex')}@mailinator.com`
   const result = await signUp(options, email)
@@ -116,8 +116,7 @@ async function checkDisposableSignUp(options) {
   return fail(name, `refused (${status}) without our message: ${excerpt(text)}`, 'See the Supabase Auth logs for the reason.')
 }
 
-/** @param {CheckOptions} options @returns {Promise<CheckResult>} */
-async function checkRealSignUp(options) {
+async function checkRealSignUp(options: CheckOptions): Promise<CheckResult> {
   const name = 'Supabase accepts a trusted-domain address'
   const email = options.realUserEmail || `hook-check-${randomBytes(8).toString('hex')}@gmail.com`
   const result = await signUp(options, email)
@@ -132,20 +131,17 @@ async function checkRealSignUp(options) {
       next: 'Delete this test user in Supabase (Authentication > Users).',
     }
   }
-  if (text.includes('Too many accounts have been created from your network today')) {
+  if (text.includes(SIGNUP_CAP_MESSAGE)) {
     return fail(name, 'refused by the per-network cap', 'Wait a day, raise SIGNUP_LIMIT_PER_IP_PER_DAY, or set SIGNUP_IP_LIMIT_ENABLED=false.')
   }
   return fail(name, `refused (${status}): ${excerpt(text)}`, 'See the Supabase Auth logs and the Vercel function logs.')
 }
 
-/**
- * @param {CheckOptions} options
- * @param {string} email
- * @returns {Promise<{ status: number, text: string } | { error: string }>}
- */
-async function signUp({ supabaseUrl, anonKey, captchaToken, fetchImpl = fetch }, email) {
-  /** @type {Record<string, unknown>} */
-  const body = { email, password: `Hc-${randomBytes(18).toString('base64url')}` }
+async function signUp(
+  { supabaseUrl, anonKey, captchaToken, fetchImpl = fetch }: CheckOptions,
+  email: string
+): Promise<{ status: number; text: string } | { error: string }> {
+  const body: Record<string, unknown> = { email, password: `Hc-${randomBytes(18).toString('base64url')}` }
   if (captchaToken) body.gotrue_meta_security = { captcha_token: captchaToken }
   try {
     const response = await fetchImpl(new URL('/auth/v1/signup', supabaseUrl), {
@@ -160,30 +156,24 @@ async function signUp({ supabaseUrl, anonKey, captchaToken, fetchImpl = fetch },
   }
 }
 
-/** @param {string} name @param {string} detail @param {string} next @returns {CheckResult} */
-function fail(name, detail, next) {
+function fail(name: string, detail: string, next: string): CheckResult {
   return { name, status: 'FAIL', detail, next }
 }
 
-/** @param {unknown} error */
-function describe(error) {
+function describe(error: unknown): string {
   return error instanceof Error ? error.name : 'unknown error'
 }
 
-/** @param {string} text */
-function excerpt(text) {
+function excerpt(text: string): string {
   const flat = text.replace(/\s+/g, ' ').trim()
   return flat.length > 200 ? `${flat.slice(0, 200)}…` : flat || '(empty body)'
 }
 
-/**
- * @param {string[]} argv
- * @param {Record<string, string | undefined>} env
- * @returns {{ options: CheckOptions } | { error: string }}
- */
-export function parseArgs(argv, env) {
-  /** @type {Record<string, string>} */
-  const values = {}
+export function parseArgs(
+  argv: string[],
+  env: Record<string, string | undefined>
+): { options: CheckOptions } | { error: string } {
+  const values: Record<string, string> = {}
   let createRealUser = false
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]
@@ -204,7 +194,7 @@ export function parseArgs(argv, env) {
   if (!appUrl) return { error: 'set APP_URL or pass --app-url' }
   if (!supabaseUrl) return { error: 'set SUPABASE_URL or pass --supabase-url' }
   if (!anonKey) return { error: 'set SUPABASE_ANON_KEY (the key is never printed)' }
-  for (const [label, url] of [['app URL', appUrl], ['Supabase URL', supabaseUrl]]) {
+  for (const [label, url] of [['app URL', appUrl], ['Supabase URL', supabaseUrl]] as const) {
     if (!isAllowedUrl(url)) return { error: `the ${label} must be an https:// URL (http:// only for localhost)` }
   }
   if (values['--email'] && !createRealUser) return { error: '--email only applies with --create-real-user' }
@@ -221,19 +211,14 @@ export function parseArgs(argv, env) {
   }
 }
 
-/** @param {string} url */
-function isAllowedUrl(url) {
+function isAllowedUrl(url: string): boolean {
   if (!URL.canParse(url)) return false
   const { protocol, hostname } = new URL(url)
   return protocol === 'https:' || (protocol === 'http:' && ['localhost', '127.0.0.1'].includes(hostname))
 }
 
-/**
- * @param {CheckResult[]} results
- * @param {Pick<Console, 'log'>} log
- * @returns {number} Process exit code: 1 if any check failed.
- */
-export function report(results, log = console) {
+/** Prints one line per check. Returns the process exit code: 1 if any check failed. */
+export function report(results: CheckResult[], log: Pick<Console, 'log'> = console): number {
   for (const { name, status, detail, next } of results) {
     log.log(`${status.padEnd(4)}  ${name}: ${detail}`)
     if (next) log.log(`      Next: ${next}`)
@@ -241,15 +226,20 @@ export function report(results, log = console) {
   return results.some((result) => result.status === 'FAIL') ? 1 : 0
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+async function main() {
   const parsed = parseArgs(process.argv.slice(2), process.env)
   if ('error' in parsed) {
     console.error(`verify-signup-hook: ${parsed.error}`)
-    process.exitCode = 2
-  } else {
-    if (parsed.options.createRealUser) {
-      console.log('--create-real-user: this creates a real Supabase user and sends a confirmation email.\n')
-    }
-    process.exitCode = report(await runChecks(parsed.options))
+    return 2
   }
+  if (parsed.options.createRealUser) {
+    console.log('--create-real-user: this creates a real Supabase user and sends a confirmation email.\n')
+  }
+  return report(await runChecks(parsed.options))
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().then((code) => {
+    process.exitCode = code
+  })
 }

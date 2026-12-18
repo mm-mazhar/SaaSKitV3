@@ -20,6 +20,7 @@
     "test:integration:watch": "vitest tests/integration",
     "test:contact": "vitest --run --config tests/contact/vitest.config.ts",
     "test:email-screening": "vitest --run --config tests/email-screening/vitest.config.ts",
+    "verify:signup-hook": "tsx tests/scripts/verify-signup-hook.ts",
     "test:coverage": "vitest --run --coverage",
     "type-check": "tsc --noEmit"
   },

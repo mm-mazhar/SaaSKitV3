@@ -116,10 +116,10 @@ No test touches real DNS or the network.
 
 ## Checking the live hook
 
-`scripts/verify-signup-hook.mjs` checks a deployed app and its Supabase project from your machine. It needs Node 22 and no extra dependencies, and it never prints keys.
+`tests/scripts/verify-signup-hook.ts` checks a deployed app and its Supabase project from your machine. It runs with `tsx`, already a dev dependency, and never prints keys. It is not a `.test.ts` file, so vitest never runs it.
 
 ```bash
-SUPABASE_ANON_KEY=<anon key> node scripts/verify-signup-hook.mjs \
+SUPABASE_ANON_KEY=<anon key> pnpm verify:signup-hook \
   --app-url https://<domain> --supabase-url https://<project>.supabase.co
 ```
 

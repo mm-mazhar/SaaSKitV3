@@ -3,7 +3,7 @@
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { EMAIL_SCREENING_MESSAGES, SIGNUP_CAP_MESSAGE } from '@/lib/signup-messages'
-import { DISPOSABLE_MESSAGE, parseArgs, report, runChecks } from '@/scripts/verify-signup-hook.mjs'
+import { DISPOSABLE_MESSAGE, parseArgs, report, runChecks } from '@/tests/scripts/verify-signup-hook'
 
 const ANON_KEY = 'anon-key-that-must-never-be-printed'
 const APP = 'https://app.example'
