@@ -189,7 +189,12 @@ export function ContactForm({ captchaSiteKey }: { captchaSiteKey?: string }) {
             onChange={(e) => update('topic', e.target.value as ContactTopic)}
             aria-invalid={errors.topic ? true : undefined}
             aria-describedby={describedBy('topic')}
-            className={NATIVE_FIELD_CLASS}
+            // The open list is drawn by the OS, so it follows color-scheme, not the
+            // field's own colors. Pin both to the theme so options stay readable in dark mode.
+            className={cn(
+              NATIVE_FIELD_CLASS,
+              'scheme-light dark:scheme-dark [&_option]:bg-popover [&_option]:text-popover-foreground'
+            )}
           >
             {(Object.entries(CONTACT_TOPICS) as [ContactTopic, string][]).map(([value, label]) => (
               <option key={value} value={value}>
