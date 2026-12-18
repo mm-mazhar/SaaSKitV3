@@ -114,6 +114,28 @@ CONTACT_TEST_DATABASE_URL=postgresql://postgres@127.0.0.1:55439/retention_test p
 
 No test touches real DNS or the network.
 
+## Checking the live hook
+
+`scripts/verify-signup-hook.mjs` checks a deployed app and its Supabase project from your machine. It needs Node 22 and no extra dependencies, and it never prints keys.
+
+```bash
+SUPABASE_ANON_KEY=<anon key> node scripts/verify-signup-hook.mjs \
+  --app-url https://<domain> --supabase-url https://<project>.supabase.co
+```
+
+Instead of the flags you can set `APP_URL` and `SUPABASE_URL`. The script also reads `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
+
+| Check | Passes when | A failure usually means |
+|-------|-------------|-------------------------|
+| 1. Unsigned POST to `/api/auth/hooks/before-user-created` | 401 | 500: `SUPABASE_AUTH_HOOK_SECRET` is not set. 404: not deployed. 3xx: a redirect in front of the route. |
+| 2. Supabase `/auth/v1/signup` with a random `@mailinator.com` address | Refused with our disposable message | Accepted: the hook is not enabled (delete the created user). "captcha": CAPTCHA ran first. Generic "hook" error: the secrets don't match. |
+| 3. Only with `--create-real-user`: sign-up at a trusted domain | Accepted | Network cap or another rejection, named in the output |
+
+Each check prints `PASS`, `FAIL` or `SKIP`, plus a `Next:` hint on failure. The exit code is 1 if anything failed.
+
+- **CAPTCHA.** Email sign-ins have Supabase CAPTCHA protection on, so check 2 may be refused before the hook runs. Pass a fresh Turnstile token with `--captcha-token <token>`, or check it from the sign-up form instead.
+- **`--create-real-user`.** This creates a real user and sends a confirmation email. The default address is random at gmail.com and will bounce, so prefer `--email <an address you own>`. Delete the user in Supabase afterwards.
+
 ## Not covered / not verified
 
 - **The real tempmailcheck.com API.** The parser follows their published docs (`disposable`, `verdict`), but it has not been called with a real key.
